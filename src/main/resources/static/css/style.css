@@ -15,8 +15,11 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    /* min-height en lugar de height: las páginas largas crecen en vez de cortarse por arriba */
+    min-height: 100vh;
     margin: 0;
+    padding: 130px 16px 90px; /* espacio para la cabecera y el pie, que son fijos */
+    box-sizing: border-box;
     background-color: #fce8f1;
 }
 .campologin {
@@ -432,3 +435,20 @@ h2 {
       color: red;
     }
     
+/* Inventario: tabla ancha y bloques en columna */
+.vertical-div.inventario {
+    display: block; /* en columna flex las tablas largas se solapaban */
+    width: min(1150px, 100%);
+}
+.inventario > * + * {
+    margin-top: 16px;
+}
+.inventario table {
+    width: 100%;
+}
+.inventario .resumen {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}

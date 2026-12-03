@@ -8,9 +8,9 @@
             <a th:href="@{/inventario}"><button class="arrow_box">Atras</button></a>
         </div>
         <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
-        <div class="vertical-div">
+        <div class="vertical-div inventario">
             <div class="title-div">
-                <h2>Historial de stock</h2>
+                <h2 class="mb-3">Historial de stock</h2>
                 <h4 th:if="${!#lists.isEmpty(movimientos)}" th:text="${movimientos[0].prenda}"></h4>
             </div>
             <p th:if="${#lists.isEmpty(movimientos)}">Esta prenda todavía no tiene movimientos.</p>

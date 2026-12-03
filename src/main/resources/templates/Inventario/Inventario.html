@@ -9,13 +9,13 @@
         </div>
         <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
 
-        <div class="vertical-div">
+        <div class="vertical-div inventario">
             <div class="title-div">
-                <h2>Inventario</h2>
+                <h2 class="mb-3">Inventario</h2>
             </div>
 
             <!-- Resumen -->
-            <div class="d-flex flex-wrap justify-content-center mb-3" style="gap: 12px;">
+            <div class="resumen mb-3">
                 <div class="card text-center p-2" style="min-width: 150px;">
                     <small class="text-muted">Referencias</small>
                     <strong th:text="${resumen.referencias}">0</strong>
