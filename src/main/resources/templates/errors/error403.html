@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Acceso denegado</title>
+        <meta charset="UTF-8"/>
+        <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    </head>
+    <body class="container py-5">
+        <div class="alert alert-danger" role="alert">
+            Acceso denegado. No tienes permisos para acceder a esta página o ejecutar esta acción.
+        </div>
+        <a class="btn btn-primary" th:href="@{/inicial}">Volver al inicio</a>
+    </body>
+</html>
