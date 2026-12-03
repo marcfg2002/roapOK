@@ -19,6 +19,8 @@ import cat.copernic.roap.models.Prenda;
 import cat.copernic.roap.models.ProductAdded;
 import cat.copernic.roap.models.Producto;
 import jakarta.validation.Valid;
+import cat.copernic.roap.Pedidos.servicios.StockPedidosService;
+import java.security.Principal;
 import java.sql.Time;
 import java.util.Date;
 import java.text.DateFormat;
@@ -31,10 +33,14 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.Errors;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.SmartValidator;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  *
@@ -61,6 +67,10 @@ public class ControladorAddPedidos {
     private ProductAddService ProductAddService;
     @Autowired 
     private EnvioService EnvioService;
+    @Autowired
+    private StockPedidosService stockPedidosService;
+    @Autowired
+    private SmartValidator validator;
 
     /**
      * Método que se ejecuta al acceder a la ruta "/pedidos/addpedido" mediante
@@ -71,7 +81,8 @@ public class ControladorAddPedidos {
      * @return la cadena de texto que representa la página "Pedidos/AddPedidos"
      */
     @GetMapping("/pedidos/addpedido")
-    public String inici(Model model) { //Aquest és el mètode que generarà la resposta (recurs a retornar)
+    public String inici(@RequestParam(value = "cliente", required = false) String clienteSeleccionado, Model model) {
+        model.addAttribute("clienteSeleccionado", clienteSeleccionado);
         //log.info("Executant el controlador Spring MVC"); //Afegeix al log el missatge passat com a paràmetre.
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
@@ -100,52 +111,57 @@ public class ControladorAddPedidos {
      * @throws IllegalArgumentException si el valor de "horaStr" no es válido
      */
     @PostMapping("/guardarPedido")
-    public String guardarPedido(@Valid @ModelAttribute("pedidos") Pedidos pedidos,
+    @Transactional
+    public String guardarPedido(@ModelAttribute("pedidos") Pedidos pedidos,
+            BindingResult error,
             @RequestParam("selector") int prendaId,
             @RequestParam("cantidad") int cantidad,
             @RequestParam("fecha") @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha,
             @RequestParam(value = "hora") String horaStr,
             @RequestParam("direccion") String direccion,
-            Errors error) {
+            Principal principal,
+            RedirectAttributes redirect) {
 
-        Time hora = null;
+        Time hora;
         try {
-            SimpleDateFormat sdf = new SimpleDateFormat("HH:mm");
-            Date date = sdf.parse(horaStr);
-            hora = new Time(date.getTime());
+            hora = new Time(new SimpleDateFormat("HH:mm").parse(horaStr).getTime());
         } catch (ParseException e) {
-            throw new IllegalArgumentException("Invalid value for hora parameter: " + horaStr);
+            redirect.addFlashAttribute("error", "La hora no es válida.");
+            return "redirect:/pedidos/addpedido";
         }
-        Prenda prenda = prendadao.findByid(prendaId);
-        int unidadesDisponibles = prenda.getUnidades() - cantidad;
-        prenda.setUnidades(unidadesDisponibles);
-        prendaService.anadirPrenda(prenda);
-        // Obtiene el producto seleccionado por el usuario
 
-        float preciototal = prenda.getPrecio() * cantidad;
-        int preciototali = (int) preciototal;
-        pedidos.setPrecioTotal(preciototali);
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        pedidos.setVendedor("46376901T");
+        Prenda prenda = prendadao.findByid(prendaId);
+        if (prenda == null || cantidad <= 0) {
+            redirect.addFlashAttribute("error", "Selecciona una prenda y una cantidad válidas.");
+            return "redirect:/pedidos/addpedido";
+        }
+        if (prenda.getUnidades() < cantidad) {
+            redirect.addFlashAttribute("error", "No hay suficiente stock de \"" + prenda.getNombre()
+                    + "\": quedan " + prenda.getUnidades() + " unidades.");
+            return "redirect:/pedidos/addpedido";
+        }
+
+        // El vendedor es el usuario conectado (antes estaba fijado a un DNI de pruebas)
+        String vendedor = stockPedidosService.dniDe(principal.getName());
+        pedidos.setVendedor(vendedor);
         pedidos.setEstado("En proceso");
-        if (error.hasErrors()) {
-            return "Pedidos/AddPedidos";
+        pedidos.setPrecioTotal(prenda.getPrecio() * cantidad);
+        // Se valida después de rellenar vendedor y precio, que no vienen del formulario
+        validator.validate(pedidos, error);
+        if (error.hasErrors() || vendedor == null) {
+            redirect.addFlashAttribute("error", "Revisa los datos del pedido.");
+            return "redirect:/pedidos/addpedido";
         }
         pedidosService.addPedidos(pedidos);
-        ProductAdded productoadd = new ProductAdded();
-        productoadd.setAddproductid(pedidos.getID());
-        productoadd.setCantidad(cantidad);
-        productoadd.setPedidoid(pedidos.getID());
-        productoadd.setPrendaid(prendaId);
-//        ProductAddService.addProductAdd(productoadd);
+
+        // Descuenta el stock, lo registra en el Inventario y guarda la línea del pedido
+        stockPedidosService.registrarLinea(pedidos.getID(), prendaId, cantidad, principal.getName());
+
         Envio envio = new Envio();
         envio.setDireccionenvio(direccion);
         envio.setFecha(fecha);
         envio.setHora(hora);
-        envio.setID(pedidos.getID());
-        int a = pedidos.getID();
-        envio.setIdpedido(a);
+        envio.setIdpedido(pedidos.getID());
         envio.setEstado("En Envio");
         EnvioService.addEnvio(envio);
 

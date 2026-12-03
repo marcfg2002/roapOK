@@ -8,7 +8,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
     </head>
     <body>
         <div>
-            <button><a href="/inicial">Atras</a></button>
+            <a th:href="@{/pedidos}"><button class="arrow_box">Atras</button></a>
         </div>
         <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
         <table>
@@ -31,7 +31,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                     <td th:text="${clientes.email}"></td>
                     <td th:text="${clientes.telefono}"></td>
                     <td th:text="${clientes.dpostal}"></td>
-                    <td><a th:href="@{/addcliente}">Seleccionar</a></td>
+                    <td><a th:href="@{/pedidos/addpedido(cliente=${clientes.DNI})}">Seleccionar</a></td>
                 </tr>
             </tbody>
         </table>

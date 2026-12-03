@@ -30,7 +30,7 @@ public class ProductAdded  implements Serializable {
     
     @Id
     @Column(name = "addproductid")
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private int addproductid;
     
     @Column(name = "prendaid")

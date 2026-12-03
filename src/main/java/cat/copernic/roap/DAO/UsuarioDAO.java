@@ -14,4 +14,7 @@ import org.springframework.data.repository.CrudRepository;
  */
 public interface UsuarioDAO extends JpaRepository<Usuario,String>{
     Usuario findByDNI(String DNI);
+
+    /** El login identifica al usuario por su nombre (ver UsuarioAuth). */
+    Usuario findFirstByNombre(String nombre);
 }

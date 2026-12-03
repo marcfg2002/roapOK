@@ -26,6 +26,7 @@
         </div>
         <div class="vertical-div">
             <h2>Añadir Usuario</h2>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
             <form th:action="@{/guardarUsuario}" method="post" th:object="${usuario}" class="form">
                 <p>
                     <label for="dni">DNI:</label>

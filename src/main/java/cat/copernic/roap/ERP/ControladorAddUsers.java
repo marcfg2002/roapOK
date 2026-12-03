@@ -20,6 +20,9 @@ import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import cat.copernic.roap.DAO.SolicitudContrasenaDAO;
+import cat.copernic.roap.DAO.UsuarioDAO;
 
 /**
  *
@@ -29,6 +32,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class ControladorAddUsers {
     @Autowired
     private UsuariosService usuariosservice;
+    @Autowired
+    private UsuarioDAO usuarioDAO;
+    @Autowired
+    private SolicitudContrasenaDAO solicitudDAO;
     
     /**
      * Método para mostrar la página de agregar usuarios.
@@ -52,16 +59,43 @@ public class ControladorAddUsers {
      * @param error   Errores de validación.
      * @return Redirecciona a la página "/gestionusers" si el usuario se guarda correctamente, o devuelve la página "/gestionusers/adduser" si hay errores de validación.
      */
-    @PostMapping("/guardarUsuario") 
-    public String guardarUsuario(@Valid Usuario usuario, Errors error) {   
-        if(error.hasErrors()){ 
-             return "AddUser"; 
+    @PostMapping("/guardarUsuario")
+    public String guardarUsuario(@Valid Usuario usuario, Errors error,
+            @RequestParam(value = "edicion", defaultValue = "false") boolean edicion,
+            @RequestParam(value = "nuevaContra", required = false) String nuevaContra,
+            Model model) {
+        String vista = edicion ? "ModificarUser" : "AddUser";
+        if (edicion) {
+            model.addAttribute("usuarios", usuario);
         }
-            
-        usuario.setContra(EncriptadorContrasenya.encriptarContrasenya(usuario.getContra()));
-
-        usuariosservice.addUsuario(usuario); 
-
-        return "redirect:/inicial";
+        if (error.hasErrors()) {
+            return vista;
+        }
+        Usuario existente = usuarioDAO.findByDNI(usuario.getDNI());
+        if (edicion) {
+            if (existente == null) {
+                return "redirect:/gestionusers";
+            }
+            // Antes se volvía a cifrar el hash guardado y el usuario ya no podía entrar.
+            // Ahora se mantiene la contraseña salvo que el administrador escriba una nueva.
+            if (nuevaContra != null && !nuevaContra.isBlank()) {
+                usuario.setContra(EncriptadorContrasenya.encriptarContrasenya(nuevaContra));
+                solicitudDAO.deleteByDni(usuario.getDNI());
+            } else {
+                usuario.setContra(existente.getContra());
+            }
+        } else {
+            if (existente != null) {
+                model.addAttribute("error", "Ya existe un usuario con ese DNI.");
+                return vista;
+            }
+            if (usuario.getContra() == null || usuario.getContra().isBlank()) {
+                model.addAttribute("error", "La contraseña no puede estar vacía.");
+                return vista;
+            }
+            usuario.setContra(EncriptadorContrasenya.encriptarContrasenya(usuario.getContra()));
+        }
+        usuariosservice.addUsuario(usuario);
+        return "redirect:/gestionusers";
     }
 }

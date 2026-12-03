@@ -8,11 +8,14 @@
         <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
         <div>
             <h2>Añadir Pedido</h2>
-            <form th:action="@{/guardarPedido}" method="post" th:object="${pedido}" class="form">
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+            <form th:action="@{/guardarPedido}" method="post" class="form">
                 <p>
                     <label for="producto">Producto:</label>
                     <select id="selector" name="selector">
-                        <option th:each="productos : ${productos}" th:value="${productos.id}" th:text="${productos.nombre}"></option>
+                        <option th:each="productos : ${productos}" th:value="${productos.id}"
+                                th:text="${productos.nombre} + ' (' + ${productos.unidades} + ' en stock)'"
+                                th:disabled="${productos.unidades <= 0}"></option>
                     </select>
                 </p>
                 <p>
@@ -34,7 +37,8 @@
                 <p>
                     <label class="derecha" for="cliente">Cliente:</label>
                     <select name="cliente">
-                        <option th:each="cliente : ${cliente}" th:value="${cliente.DNI}" th:text="${cliente.nombre}"></option>
+                        <option th:each="cliente : ${cliente}" th:value="${cliente.DNI}" th:text="${cliente.nombre}"
+                                th:selected="${clienteSeleccionado != null and clienteSeleccionado == cliente.DNI}"></option>
                     </select>
                     <button class="buttonsmall"><a th:href="@{/pedidos/addclient}">Nuevo Cliente</a></button>
                 </p>

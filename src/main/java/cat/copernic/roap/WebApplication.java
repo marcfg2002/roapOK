@@ -72,6 +72,8 @@ public class WebApplication {
                                 "/añadirPrenda", "/gestionarPrendas", "/guardarPrenda", "/editar/**", "/eliminar/**",
                                 "/añadirCategoria", "/gestionarCategoria", "/guardarCategoria", "/editarcat/**",
                                 "/eliminarcat/**", "/seleccionarCategoria").hasAnyAuthority(ADMIN, PROVEIDOR)
+                        // Inventari: administradors i personal de comandes
+                        .requestMatchers("/inventario", "/inventario/**").hasAnyAuthority(ADMIN, COMANDES)
                         // Comandes, clients, enviaments i devolucions
                         .requestMatchers("/pedidos", "/pedidos/**", "/guardarPedido", "/guardarCliente",
                                 "/guardarEnvio", "/guardarDevolucion", "/modificadopedido",

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:include="~{Plantillas/plantillaHeader.html :: header}">
+        <meta charset="UTF-8">
+    </head>
+    <body>
+        <div>
+            <a th:href="@{/inicial}"><button class="arrow_box">Atras</button></a>
+        </div>
+        <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
+
+        <div class="vertical-div">
+            <div class="title-div">
+                <h2>Inventario</h2>
+            </div>
+
+            <!-- Resumen -->
+            <div class="d-flex flex-wrap justify-content-center mb-3" style="gap: 12px;">
+                <div class="card text-center p-2" style="min-width: 150px;">
+                    <small class="text-muted">Referencias</small>
+                    <strong th:text="${resumen.referencias}">0</strong>
+                </div>
+                <div class="card text-center p-2" style="min-width: 150px;">
+                    <small class="text-muted">Unidades en stock</small>
+                    <strong th:text="${resumen.unidades}">0</strong>
+                </div>
+                <div class="card text-center p-2" style="min-width: 150px;">
+                    <small class="text-muted">Valor del stock</small>
+                    <strong th:text="${#numbers.formatDecimal(resumen.valor, 1, 'POINT', 2, 'COMMA')} + ' €'">0 €</strong>
+                </div>
+                <a th:href="@{/inventario(bajo=true)}" class="card text-center p-2 text-decoration-none"
+                   th:classappend="${resumen.stockBajo > 0} ? 'border-danger text-danger' : ''" style="min-width: 150px;">
+                    <small>Stock bajo (≤ <span th:text="${stockMinimo}">5</span>)</small>
+                    <strong th:text="${resumen.stockBajo}">0</strong>
+                </a>
+            </div>
+
+            <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+            <!-- Filtros -->
+            <form th:action="@{/inventario}" method="get" class="form-inline justify-content-center mb-3" style="gap: 8px;">
+                <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Buscar nombre, tipo o color">
+                <select name="categoria" class="form-control">
+                    <option value="">Todas las categorías</option>
+                    <option th:each="c : ${categorias}" th:value="${c.key}" th:text="${c.value}"
+                            th:selected="${categoriaSeleccionada != null and categoriaSeleccionada == c.key}"></option>
+                </select>
+                <label class="ml-1"><input type="checkbox" name="bajo" value="true" th:checked="${bajo}"> Solo stock bajo</label>
+                <button type="submit" class="btn button">Filtrar</button>
+                <a th:href="@{/inventario}" class="btn btn-link">Limpiar</a>
+            </form>
+
+            <!-- Stock -->
+            <table class="tablas">
+                <thead>
+                    <tr>
+                        <th>Prenda</th>
+                        <th>Categoría</th>
+                        <th>Talla</th>
+                        <th>Color</th>
+                        <th>Precio</th>
+                        <th>Unidades</th>
+                        <th>Entrada / salida</th>
+                        <th>Historial</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(prendas)}">
+                        <td colspan="8">No hay prendas que coincidan con el filtro.</td>
+                    </tr>
+                    <tr th:each="p : ${prendas}" th:classappend="${p.unidades <= stockMinimo} ? 'table-danger' : ''">
+                        <td th:text="${p.nombre}"></td>
+                        <td th:text="${categorias[p.categoria] ?: p.categoria}"></td>
+                        <td th:text="${p.talla}"></td>
+                        <td th:text="${p.color}"></td>
+                        <td th:text="${#numbers.formatDecimal(p.precio, 1, 'POINT', 2, 'COMMA')} + ' €'"></td>
+                        <td>
+                            <strong th:text="${p.unidades}"></strong>
+                            <span th:if="${p.unidades <= stockMinimo}" class="badge badge-danger ml-1">Bajo</span>
+                        </td>
+                        <td>
+                            <form th:action="@{/inventario/ajustar}" method="post" class="form-inline" style="gap: 4px;">
+                                <input type="hidden" name="prendaId" th:value="${p.id}">
+                                <select name="tipo" class="form-control form-control-sm">
+                                    <option value="entrada">Entrada</option>
+                                    <option value="salida">Salida</option>
+                                </select>
+                                <input type="number" name="cantidad" min="1" value="1" required class="form-control form-control-sm" style="width: 80px;">
+                                <input type="text" name="motivo" placeholder="Motivo" class="form-control form-control-sm" style="width: 130px;">
+                                <button type="submit" class="btn btn-sm btn-success">OK</button>
+                            </form>
+                        </td>
+                        <td><a th:href="@{/inventario/prenda/{id}(id=${p.id})}">Ver</a></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Últimos movimientos -->
+            <div class="title-div mt-4">
+                <h4>Últimos movimientos</h4>
+            </div>
+            <p th:if="${#lists.isEmpty(movimientos)}">Todavía no hay movimientos de stock.</p>
+            <table class="tablas" th:unless="${#lists.isEmpty(movimientos)}">
+                <thead>
+                    <tr><th>Fecha</th><th>Prenda</th><th>Cambio</th><th>Stock final</th><th>Motivo</th><th>Usuario</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="m : ${movimientos}">
+                        <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${m.prenda}"></td>
+                        <td th:text="${m.cantidad > 0} ? '+' + ${m.cantidad} : ${m.cantidad}"
+                            th:classappend="${m.cantidad > 0} ? 'text-success' : 'text-danger'"></td>
+                        <td th:text="${m.stockResultante}"></td>
+                        <td th:text="${m.motivo}"></td>
+                        <td th:text="${m.usuario}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </body>
+</html>

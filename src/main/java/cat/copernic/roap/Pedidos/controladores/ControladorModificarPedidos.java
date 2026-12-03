@@ -26,6 +26,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import cat.copernic.roap.Pedidos.servicios.StockPedidosService;
+import java.security.Principal;
 
 /**
  *
@@ -46,31 +49,31 @@ public class ControladorModificarPedidos {
     private ProductAddService ProductAddService;
     @Autowired //Anotació que injecta tots els mètodes i possibles dependències de GosService al controlador    
     private PedidosService PedidosService;
+    @Autowired
+    private StockPedidosService stockPedidosService;
     
     
 
     @PostMapping("/modificadopedido")
-    public String guardarPedido(@ModelAttribute("pedidos") Pedidos pedidos,
+    public String guardarPedido(@ModelAttribute("pedidos") Pedidos pedidos, BindingResult result,
             @RequestParam("selector") int productoId,
-            @RequestParam("cantidad") int cantidad, BindingResult result) {
-        // Actualizar las unidades disponibles del producto
+            @RequestParam("cantidad") int cantidad,
+            Principal principal,
+            RedirectAttributes redirect) {
         Prenda prenda = prendadao.findByid(productoId);
-        int unidadesDisponibles = prenda.getUnidades() - cantidad;
-        prenda.setUnidades(unidadesDisponibles);
-        prendaService.anadirPrenda(prenda);
-        //Crear un nuevo pedido en la tabla pedidos
-        float preciototal = prenda.getPrecio() * cantidad;
-        int preciototali = (int) preciototal;
-        pedidos.setPrecioTotal(preciototali);
+        if (prenda == null || cantidad <= 0) {
+            redirect.addFlashAttribute("error", "Selecciona una prenda y una cantidad válidas.");
+            return "redirect:/pedidos/editarpedidos/" + pedidos.getID();
+        }
+        try {
+            // Devuelve al stock lo que tenía el pedido y descuenta lo nuevo (solo la diferencia real)
+            stockPedidosService.modificarLinea(pedidos.getID(), productoId, cantidad, principal.getName());
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+            return "redirect:/pedidos/editarpedidos/" + pedidos.getID();
+        }
+        pedidos.setPrecioTotal(prenda.getPrecio() * cantidad);
         PedidosService.addPedidos(pedidos);
-        // Crear un nuevo registro en la tabla productosañadidos
-        ProductAdded productoadd = new ProductAdded();
-        productoadd.setAddproductid(pedidos.getID());
-        productoadd.setPrendaid(productoId);
-        productoadd.setPedidoid(pedidos.getID());
-        productoadd.setCantidad(cantidad);
-//        ProductAddService.addProductAdd(productoadd);  
-        // Redirigir al usuario a una página de confirmación
-        return "redirect:/pedidos";
+        return "redirect:/pedidos/gestionpedidos";
     }
 }

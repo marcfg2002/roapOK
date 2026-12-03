@@ -8,11 +8,13 @@
         <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
         <div class="vertical-div">
             <h2>Modificar Pedido</h2>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
             <form th:action="@{/modificadopedido}" method="post" th:object="${pedidos}" class="form">
                 <p>
                 <label for="prendas">Producto:</label>
                 <select id="selector" name="selector">
-                    <option th:each="prendas : ${prendas}" th:value="${prendas.id}" th:text="${prendas.nombre}"></option>
+                    <option th:each="prendas : ${prendas}" th:value="${prendas.id}"
+                            th:text="${prendas.nombre} + ' (' + ${prendas.unidades} + ' en stock)'"></option>
                 </select>
                 </p>
                 <p>

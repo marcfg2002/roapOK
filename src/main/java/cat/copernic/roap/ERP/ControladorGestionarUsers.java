@@ -32,6 +32,8 @@ public class ControladorGestionarUsers {
     
     @Autowired
     private UsuariosService usuariosservice;
+    @Autowired
+    private cat.copernic.roap.DAO.SolicitudContrasenaDAO solicitudDAO;
     
     /**
      * Método para iniciar la gestión de usuarios.
@@ -45,6 +47,7 @@ public class ControladorGestionarUsers {
         String username = authentication.getName();
         model.addAttribute("username", username);
         model.addAttribute("usuarios", usuariosservice.listarUsuario());
+        model.addAttribute("solicitudes", solicitudDAO.findAllByOrderByFechaAsc());
         //log.info("Executant el controlador Spring MVC"); //Afegeix al log el missatge passat com a paràmetre.
         return "GestionUsers"; //Retorn de la pàgina Login.html.
     }
@@ -87,6 +90,7 @@ public class ControladorGestionarUsers {
         String username = authentication.getName();
         model.addAttribute("username", username);
         model.addAttribute("usuarios", usuariosservice.listarUsuario());
+        model.addAttribute("solicitudes", solicitudDAO.findAllByOrderByFechaAsc());
         return "GestionUsers"; 
     }
 }

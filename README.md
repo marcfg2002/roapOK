@@ -19,7 +19,8 @@ Web **ERP** for a clothing company, built with **Spring Boot**, **Thymeleaf** an
 | Module | What it does | Who can use it |
 |---|---|---|
 | 👥 **Users & modules** | Create, edit and delete users (BCrypt passwords) and enable ERP modules | Administrator |
-| 📦 **Orders** (*Pedidos*) | Customers, orders with products, shipments and returns | Administrator, Orders staff |
+| 📦 **Orders** (*Pedidos*) | Customers, orders with products, shipments and returns. Stock is checked and updated automatically | Administrator, Orders staff |
+| 📊 **Inventory** | Stock of every garment with search and filters, low-stock alerts, stock-in/stock-out with a reason, and a full movement history | Administrator, Orders staff |
 | 🧵 **Supplier orders** (*Encargos*) | Place orders with suppliers and track them | Administrator |
 | 🏭 **Supplier area** | Garments (*prendas*) and categories catalogue, and checking the orders received | Administrator, Supplier |
 
@@ -31,6 +32,7 @@ The home page only shows the modules that the logged-in user's role can open.
 - Role-based authorization: `1` Administrator, `2` Supplier, `3` Orders staff.
 - Anyone who isn't logged in only reaches the login and password-recovery pages. Everything else redirects to the login, and pages outside your role show a 403 page.
 - Database credentials come from **environment variables**, not from the code.
+- **Password recovery:** users request a new password with their DNI, and the request shows up for the administrator in *User management*, who assigns a new one. The page shows the same message whether the DNI exists or not, so it doesn't reveal which users are registered.
 
 ## 🛠️ Tech stack
 
@@ -48,6 +50,7 @@ src/main/java/cat/copernic/roap/
 ├── ERP/                 Login, users and modules (controllers + services)
 ├── Pedidos/             Orders, customers, shipments and returns
 ├── Encargos/            Supplier orders, garments and categories
+├── Inventario/          Stock, low-stock alerts and stock movements
 ├── WebApplication.java  Spring Security configuration (authentication + roles)
 └── UsuarioAuth.java     Loads users from the database for login
 src/main/resources/
@@ -59,7 +62,7 @@ src/main/resources/
 
 Requirements: **JDK 17+**, **Maven** and **MySQL 8**.
 
-1. Create a MySQL database called `ERP`.
+1. Create a MySQL database called `ERP`. If you already have it from 2023, also run `src/main/resources/db/migracion-2026.sql` (it adds the inventory and password-request tables).
 2. Set the connection through environment variables (the defaults are in brackets):
 
    | Variable | Default |
@@ -89,6 +92,13 @@ To create a password hash for a first user, run `EncriptadorContrasenya` and sto
 - Merged the duplicated `Templates/` and `templates/` folders: the 403 page and some templates couldn't be found on Linux or inside the jar
 - Fixed file names with a broken `ñ` (`A#U00f1adir…` → `Añadir…`)
 - Replaced `webjars-locator` with `webjars-locator-lite` and removed unused dependencies
+- **Finished what was left unfinished:**
+  - New **Inventory** module (the menu button existed but led nowhere)
+  - **Password recovery** (the form didn't submit anywhere)
+  - Orders now save their product lines, can't push stock below zero, record the real seller (it was a fixed test DNI), and only adjust the difference when edited. Deleting an order returns its units to stock.
+  - Editing a user no longer breaks their password (it was being hashed twice), and the old screen that always loaded a test user now redirects to the user list
+  - The "Select" button on the customer list opens a new order for that customer
+  - The header shows the right buttons on every page
 
 ## 🔗 Links
 

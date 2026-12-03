@@ -23,6 +23,15 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
         </div>
 
         <form method="post" action="">
+            <div th:if="${!#lists.isEmpty(solicitudes)}" class="alert alert-warning">
+                <strong>Peticiones de nueva contraseña</strong>
+                <ul class="mb-0">
+                    <li th:each="s : ${solicitudes}">
+                        <span th:text="${s.nombre} + ' (' + ${s.dni} + ') · ' + ${#temporals.format(s.fecha, 'dd/MM/yyyy HH:mm')}"></span>
+                        — <a th:href="@{/gestionusers/editaruser/{dni}(dni=${s.dni})}">Asignar contraseña</a>
+                    </li>
+                </ul>
+            </div>
             <div th:if="${error}" style="color: red;">
                 <p th:text="${error}"></p>
             </div>

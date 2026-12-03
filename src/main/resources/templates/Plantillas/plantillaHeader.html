@@ -22,7 +22,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
     <body th:fragment="cuerp">
         <div class="center-top">
             <div class="navegacionsuperior">
-                <a th:if="${rolUsuario == '1' or rolUsuario == '3'}" ><button class="btn">Inventario</button></a>
+                <a th:if="${rolUsuario == '1' or rolUsuario == '3'}" th:href="@{/inventario}"><button class="btn">Inventario</button></a>
                 <a th:if="${rolUsuario == '1'}" th:href="@{/encargos}"><button class="btn">Encargos</button></a>
                 <a th:if="${rolUsuario == '2'}" th:href="@{/encargosproveedor}"><button class="btn">Encargosprov</button></a>
                 <a th:if="${rolUsuario == '1' or rolUsuario == '3'}" th:href="@{/pedidos}"><button class="btn">Pedidos</button></a>
@@ -34,7 +34,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
         </div>
         <footer class="footer text-center py-3 mt-auto text-white footere">
             <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.2);">
-                © 2023 Copyright: 
+                © 2023–2026 Copyright: 
                 <a class="text-white">ROAP</a>
             </div>
         </footer>

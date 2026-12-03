@@ -32,6 +32,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class ControladorGestionPedidos {
     @Autowired 
     private EnvioDAO EnvioDAO;
+    @Autowired
+    private cat.copernic.roap.Pedidos.servicios.StockPedidosService stockPedidosService;
 
     @Autowired  
     private PedidosService pedidosService;
@@ -69,16 +71,18 @@ public class ControladorGestionPedidos {
      * @return redirige a la ruta "/pedidos/gestionpedidos"
      */
     @GetMapping("/pedidos/eliminarpedidos/{ID}")
-    public String eliminarPedido(Pedidos pedidos) {
+    public String eliminarPedido(Pedidos pedidos, java.security.Principal principal) {
 
         /*Eliminem el gos passat per paràmetre, al qual li correspón l'idgos de @GetMapping mitjançant 
          *el mètode eliminarGos de la capa de servei.*/
         
         int idpedidos = pedidos.getID();
-//        ProductAdded productoadded = productAddedDAO.findBypedidoid(idpedidos);
-//        productAddService.eliminarProductAdd(productoadded);
+        // Las unidades del pedido vuelven al stock (queda registrado en el Inventario)
+        stockPedidosService.eliminarLinea(idpedidos, principal.getName());
         Envio envio = EnvioDAO.findByIdpedido(idpedidos);
-        envioService.eliminarEnvio(envio);
+        if (envio != null) {
+            envioService.eliminarEnvio(envio);
+        }
         pedidosService.eliminarPedidos(pedidos);
         
         

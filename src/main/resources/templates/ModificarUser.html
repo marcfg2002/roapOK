@@ -14,9 +14,10 @@
         </div>
         <div class="vertical-div">
             <h2>Modificar Usuario</h2>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
             <form th:action="@{/guardarUsuario}" method="post" th:object="${usuarios}" class="form">
                 <label for="dni">DNI:</label>
-                <input type="text" id="dni" name="dni" th:field="*{DNI}" required><br>
+                <input type="text" id="dni" name="dni" th:field="*{DNI}" readonly required><br>
 
                 <label for="nombre" >Nombre:</label>
                 <input type="text" id="nombre" name="nombre" th:field="*{nombre}" required><br>
@@ -39,7 +40,11 @@
                     <option value=2 >Proveedor</option>
                     <option value=3 >Vendedor</option>
                 </select>
-                <input type="hidden" th:field="*{contra}"/>
+                <input type="hidden" name="edicion" value="true"/>
+
+                <label for="nuevaContra">Nueva contraseña:</label>
+                <input type="password" id="nuevaContra" name="nuevaContra" autocomplete="new-password"
+                       placeholder="Déjalo vacío para no cambiarla"><br>
 
                 <input type="submit" value="Guardar">
             </form>
