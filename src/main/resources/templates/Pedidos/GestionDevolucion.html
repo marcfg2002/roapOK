@@ -20,7 +20,7 @@
                         <tr th:each="d : ${devoluciones}">
                             <td th:text="${d.ID}"></td>
                             <td th:text="${#dates.format(d.fecha, 'dd/MM/yyyy')}"></td>
-                            <td th:text="${d.cliente}"></td>
+                            <td th:text="${clientes[d.cliente] ?: d.cliente}"></td>
                             <td class="num" th:text="${d.cantidad}"></td>
                             <td><span class="estado" th:classappend="${d.estado}" th:text="${d.estado} ?: 'Sin estado'"></span></td>
                             <td class="acciones"><a th:href="@{/pedidos/editardevolucion/{id}(id=${d.ID})}">Editar</a><form th:action="@{/pedidos/eliminardevolucion/{id}(id=${d.ID})}" method="post" onsubmit="return confirm('¿Dar de baja esta devolución?')"><button type="submit" class="enlace">Dar de baja</button></form></td>

@@ -46,6 +46,7 @@ public class ControladorGestionDevolucion {
 
         
         model.addAttribute("devoluciones", devolucionService.listarDevolucion());
+        model.addAttribute("clientes", ClienteService.nombresPorDni());
         
         //log.info("Executant el controlador Spring MVC"); //Afegeix al log el missatge passat com a paràmetre.
         return "Pedidos/GestionDevolucion"; //Retorn de la pàgina Login.html.

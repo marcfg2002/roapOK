@@ -26,6 +26,30 @@ Web **ERP** for a clothing company, built with **Spring Boot**, **Thymeleaf** an
 
 The home page only shows the modules that the logged-in user's role can open.
 
+## 📸 Screenshots
+
+| Home | Orders |
+|---|---|
+| ![Home: each module is a garment tag](docs/inicio.png) | ![Customer orders](docs/pedidos.png) |
+| **Inventory** | **New order** |
+| ![Inventory with stock movements](docs/inventario.png) | ![New order form](docs/nuevo-pedido.png) |
+
+<img src="docs/login.png" width="66%" alt="Login"> <img src="docs/movil.png" width="22%" alt="Home on a phone">
+
+*Example data.*
+
+## 👤 Users and roles
+
+People log in with their **DNI**. Nobody signs up on their own: an administrator creates each account in *Usuarios → Nuevo usuario* and chooses its role.
+
+| Role | What they can open |
+|---|---|
+| **Administrator** (1) | Everything, including users, modules and supplier orders |
+| **Supplier** (2) | Garments, categories and the orders they receive |
+| **Sales** (3, *Vendedor*) | Customers, orders, shipments, returns and inventory |
+
+The first administrator is created when the app starts with an empty database (see *Run it locally*).
+
 ## 🔐 Security
 
 - Login form with Spring Security. Users are looked up by **DNI** and passwords are checked against a **BCrypt** hash.
@@ -73,21 +97,23 @@ Requirements: **JDK 17+**, **Maven** and **MySQL 8**.
    | `DB_URL` | `jdbc:mysql://localhost:3306/ERP?...` |
    | `DB_USER` | `root` |
    | `DB_PASSWORD` | *(empty)* |
+   | `ADMIN_DNI`, `ADMIN_PASSWORD` | *(empty)* — only used to create the first administrator |
 
-3. Start the app:
+3. Start the app. The first time, choose the administrator's DNI and password:
 
    ```bash
-   mvn spring-boot:run
+   ADMIN_DNI=12345678Z ADMIN_PASSWORD=choose-one mvn spring-boot:run
    ```
 
+   In PowerShell:
+
+   ```powershell
+   $env:ADMIN_DNI="12345678Z"; $env:ADMIN_PASSWORD="choose-one"; mvn spring-boot:run
+   ```
+
+   After that, `mvn spring-boot:run` is enough.
+
 4. Open http://localhost:8080/login.
-
-To create the first administrator, run `EncriptadorContrasenya` to get the hash of a password and insert the user:
-
-```sql
-INSERT INTO usuario (dni, nombre, contra, edat, email, telefono, dpostal, rol)
-VALUES ('12345678Z', 'Admin', '<hash>', 30, 'admin@example.com', 600000000, '08221', 1);
-```
 
 File names contain `ñ`, so build with a UTF-8 locale (on Linux, `LC_ALL=C.UTF-8`).
 
@@ -122,6 +148,7 @@ To see the SQL queries in the console, set `LOG_SQL=DEBUG` (and `LOG_SQL_PARAMS=
 - **Database:** the 2026 migration created two tables with names that the app couldn't find. There is also a complete schema for new installs.
 - Some category and supplier pages didn't open on Linux or inside the jar (upper/lower case in template names)
 - Postal codes starting with 0 (Barcelona, for example) are accepted
+- Garment types and categories with fewer than 5 letters (*Lana*, *Seda*) are accepted, and lists show the customer's name, not just the DNI
 - The login hides the password and says when it is wrong, and the table search boxes work
 - SQL parameters, which included personal data, are no longer written to the log
 

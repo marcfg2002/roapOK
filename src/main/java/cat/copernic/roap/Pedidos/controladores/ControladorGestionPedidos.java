@@ -29,6 +29,10 @@ import org.springframework.web.bind.annotation.PostMapping;
  */
 @Controller
 public class ControladorGestionPedidos {
+
+    @Autowired
+    private cat.copernic.roap.Pedidos.servicios.ClienteService clienteService;
+
     @Autowired 
     private EnvioDAO EnvioDAO;
     @Autowired
@@ -55,6 +59,7 @@ public class ControladorGestionPedidos {
     @GetMapping("/pedidos/gestionpedidos")
     public String inici(Model model) { //Aquest és el mètode que generarà la resposta (recurs a retornar)
         model.addAttribute("pedidos", pedidosService.listarPedidos());
+        model.addAttribute("clientes", clienteService.nombresPorDni());
         //log.info("Executant el controlador Spring MVC"); //Afegeix al log el missatge passat com a paràmetre.
         return "Pedidos/GestionPedidos"; //Retorn de la pàgina Login.html.
     }

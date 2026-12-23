@@ -44,7 +44,7 @@ public class Prenda implements Serializable {
     private float precio;
     
     @Column(name = "tipo")
-    @Size(min = 5)
+    @Size(min = 2)
     private String tipo;
     
     @Column(name = "estado")

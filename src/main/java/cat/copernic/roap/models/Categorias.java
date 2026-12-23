@@ -31,6 +31,6 @@ public class Categorias implements Serializable {
     private int id;
 
     @Column(name = "nombre")
-    @Size(min = 5)
+    @Size(min = 2)
     private String nombre;
 }

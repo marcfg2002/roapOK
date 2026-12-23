@@ -20,7 +20,7 @@
                         <tr th:each="p : ${pedidos}">
                             <td th:text="${p.ID}"></td>
                             <td th:text="${#dates.format(p.fecha, 'dd/MM/yyyy')}"></td>
-                            <td th:text="${p.cliente}"></td>
+                            <td th:text="${clientes[p.cliente] ?: p.cliente}"></td>
                             <td><span class="estado" th:classappend="${p.estado}" th:text="${p.estado} ?: 'Sin estado'"></span></td>
                             <td class="num" th:text="${#numbers.formatDecimal(p.precioTotal, 1, 'POINT', 2, 'COMMA')} + ' €'"></td>
                             <td class="acciones"><a th:href="@{/pedidos/editarpedidos/{id}(id=${p.ID})}">Editar</a><form th:action="@{/pedidos/eliminarpedidos/{id}(id=${p.ID})}" method="post" onsubmit="return confirm('¿Dar de baja este pedido? Sus unidades vuelven al stock.')"><button type="submit" class="enlace">Dar de baja</button></form></td>

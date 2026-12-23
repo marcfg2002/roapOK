@@ -73,7 +73,7 @@ class TestAplicacionWeb {
         camiseta.setNombre("Camiseta");
         camiseta.setUnidades(10);
         camiseta.setPrecio(5f);
-        camiseta.setTipo("Algodón");
+        camiseta.setTipo("Lana"); // los tejidos de 4 letras también valen
         camiseta.setEstado("Nuevo");
         camiseta.setTalla(40);
         camiseta.setColor("Azul");
@@ -191,6 +191,7 @@ class TestAplicacionWeb {
         assertEquals(6, stock());
         Pedidos pedido = pedidosDAO.findAll().get(0);
         assertEquals("33333333P", pedido.getVendedor());
+        mvc.perform(get("/pedidos/gestionpedidos").with(como(vendedor))).andExpect(content().string(containsString("Marta")));
         assertEquals("Alex", movimientoDAO.findAll().get(0).getUsuario());
         mvc.perform(post("/pedidos/eliminarpedidos/" + pedido.getID()).with(como(vendedor)).with(csrf()))
                 .andExpect(redirectedUrl("/pedidos/gestionpedidos"));
@@ -247,5 +248,20 @@ class TestAplicacionWeb {
                 .param("edat", "40").param("email", "joan@example.com").param("telefono", "600000001").param("dpostal", "08221"))
                 .andExpect(redirectedUrl("/pedidos/seleccionarCliente"));
         mvc.perform(get("/pedidos/seleccionarCliente").with(como(vendedor))).andExpect(content().string(containsString("08221")));
+    }
+
+    @Test
+    @DisplayName("El primer administrador se crea solo si no hay usuarios")
+    void primerAdministrador() {
+        new PrimerAdministrador(usuarioDAO, "55555555K", "secreta").run(null);
+        assertFalse(usuarioDAO.existsById("55555555K"));
+
+        usuarioDAO.deleteAll();
+        new PrimerAdministrador(usuarioDAO, "", "").run(null);
+        new PrimerAdministrador(usuarioDAO, "no-es-un-dni", "secreta").run(null);
+        assertEquals(0, usuarioDAO.count());
+
+        new PrimerAdministrador(usuarioDAO, " 55555555k ", "secreta").run(null);
+        assertEquals(1, usuarioDAO.findByDNI("55555555K").getRol());
     }
 }

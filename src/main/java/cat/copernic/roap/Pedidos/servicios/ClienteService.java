@@ -88,5 +88,12 @@ public class ClienteService implements ClienteServiceInterface{
         return this.clienteDAO.findById(cliente.getDNI()).orElse(null);
         
     }
-    
+
+    /** Nombre de cada cliente por su DNI, para no enseñar solo el DNI en los listados. */
+    @Transactional(readOnly = true)
+    public java.util.Map<String, String> nombresPorDni() {
+        java.util.Map<String, String> nombres = new java.util.HashMap<>();
+        clienteDAO.findAll().forEach(c -> nombres.put(c.getDNI(), c.getNombre()));
+        return nombres;
+    }
 }
