@@ -1,5 +1,6 @@
 package cat.copernic.roap;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -32,5 +33,11 @@ public class DatosUsuarioGlobales {
             return null;
         }
         return auth.getAuthorities().iterator().next().getAuthority();
+    }
+
+    /** Ruta de la página, para marcar en el menú dónde se está. */
+    @ModelAttribute("rutaActual")
+    public String rutaActual(HttpServletRequest peticion) {
+        return peticion.getServletPath();
     }
 }

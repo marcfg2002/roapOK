@@ -1,23 +1,17 @@
-<html>
-    <head th:include="~{Plantillas/plantillaHeader.html :: header}">
-        <title>Login</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
-    <body>
-        <div class="campologin">
-            <img th:src="@{'/imatges/logo.png'}" width='50' height='50'></img>
-            <div th:if="${param.error}" class="alert alert-danger">El DNI o la contraseña no son correctos.</div>
-            <form th:action="@{/login}" method="post" >
-                <label for="username" >Usuario:</label>
-                <input type="text" id="username" name="username" placeholder="DNI" autocomplete="username" required autofocus><br>
-
-                <label for="password">Contraseña:</label>
-                <input type="password" id="password" name="password" autocomplete="current-password" required><br>
-
-                <input type="submit" value="Iniciar Sesión">
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('Iniciar sesión')}"></head>
+    <body class="acceso">
+        <div class="portada"><img th:src="@{/imatges/logo.png}" alt="ROAP"></div>
+        <main>
+            <h1>Iniciar sesión</h1>
+            <p th:if="${param.error}" class="aviso mal" role="alert">El DNI o la contraseña no son correctos.</p>
+            <form th:action="@{/login}" method="post">
+                <div class="campo"><label for="username">DNI</label><input type="text" id="username" name="username" autocomplete="username" required autofocus></div>
+                <div class="campo"><label for="password">Contraseña</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
+                <button type="submit" class="boton">Entrar</button>
             </form>
-            <a th:href="@{/remember}"><button class="botoneslogin">Recordar contraseña</button></a>
-        </div>
+            <p><a th:href="@{/remember}">He olvidado mi contraseña</a></p>
+        </main>
     </body>
 </html>

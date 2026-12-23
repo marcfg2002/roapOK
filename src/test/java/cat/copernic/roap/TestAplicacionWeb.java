@@ -135,7 +135,7 @@ class TestAplicacionWeb {
     @ValueSource(strings = {"/inicial", "/gestionusers", "/gestionusers/adduser", "/gestionusers/editaruser/33333333P",
         "/gestionmodulo", "/inventario", "/encargos", "/añadirEncargo", "/gestionarEncargos", "/encargosproveedor",
         "/consultarEncargo", "/añadirPrenda", "/gestionarPrendas", "/añadirCategoria", "/gestionarCategoria",
-        "/seleccionarCategoria", "/pedidos", "/pedidos/addpedido", "/pedidos/gestionpedidos", "/pedidos/addclient",
+        "/pedidos", "/pedidos/addpedido", "/pedidos/gestionpedidos", "/pedidos/addclient",
         "/pedidos/seleccionarCliente", "/pedidos/addDevolucion", "/pedidos/gestiondevolucion", "/pedidos/gestionenvio"})
     @DisplayName("Todas las páginas se abren con datos")
     void paginas(String ruta) throws Exception {

@@ -1,67 +1,31 @@
-<html>
-    <head th:include="~{Plantillas/plantillaHeader.html :: header}">
-    </head>
-    <body>
-        <div>
-            <a href="/pedidos/gestionpedidos"><button class="arrow_box">Atras</button></a>
-        </div>
-        <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
-        <div class="vertical-div">
-            <h2>Modificar Pedido</h2>
-            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-            <form th:action="@{/modificadopedido}" method="post" th:object="${pedidos}" class="form">
-                <p>
-                <label for="prendas">Producto:</label>
-                <select id="selector" name="selector">
-                    <option th:each="prendas : ${prendas}" th:value="${prendas.id}"
-                            th:selected="${linea != null and linea.prendaid == prendas.id}"
-                            th:text="${prendas.nombre} + ' (' + ${prendas.unidades} + ' en stock)'"></option>
-                </select>
-                </p>
-                <p>
-                <label for="cantidad">Cantidad:</label>
-                <input type="number" id="cantidad" name="cantidad" min="1" max="1000" th:value="${linea?.cantidad}" required>
-                </p>
-                <p>
-                <label for="precio_total">Precio Total:</label>
-                <input type="number" id="precio_total" name="precio_total" th:field="*{precioTotal}" readonly>
-                <span th:if="${#fields.hasErrors('estado')}" th:errors="*{precioTotal}" class="red-text"/>
-                </p>
-                <p>
-                <fieldset>
-                    <legend>Estado:</legend>
-                    <label>
-                        <input type="radio" id="completado" name="radio" value="Completado" th:field="*{estado}" required> Completado
-                    </label>
-                    <label>
-                        <input type="radio" id="envio" name="radio" value="En proceso" th:field="*{estado}" required> En proceso
-                    </label>
-                    <label>
-                        <input type="radio" id="cancelado" name="radio" value="Cancelado" th:field="*{estado}" required> Cancelado
-                    </label>
-                </fieldset>
-                <span th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}" class="red-text"/>
-                </p>
-                <p>
-                <input type="hidden" th:field="*{fecha}"/>
-                <span th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}" class="red-text"/>
-                </p>
-                <p>
-                <input type="hidden" th:field="*{cliente}"/>
-                <span th:if="${#fields.hasErrors('cliente')}" th:errors="*{cliente}" class="red-text"/>
-                </p>
-                <p>
-                <input type="hidden" th:field="*{vendedor}"/>
-                <span th:if="${#fields.hasErrors('vendedor')}" th:errors="*{vendedor}" class="red-text"/>
-                </p>
-                <p>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('Editar pedido')}"></head>
+    <body class="app">
+        <aside th:replace="~{Plantillas/plantillaHeader.html :: menu}"></aside>
+        <main class="pagina">
+            <a class="volver" th:href="@{/pedidos/gestionpedidos}">Volver a pedidos</a>
+            <div class="titulo">
+                <h1>Editar pedido</h1>
+            </div>
+            <p th:if="${mensaje}" class="aviso bien" role="status" th:text="${mensaje}"></p>
+            <p th:if="${error}" class="aviso mal" role="alert" th:text="${error}"></p>
+            <form th:action="@{/modificadopedido}" method="post" th:object="${pedidos}" class="ficha">
                 <input type="hidden" th:field="*{ID}"/>
-                <span th:if="${#fields.hasErrors('ID')}" th:errors="*{ID}" class="red-text"/>
-                </p>
-                <input type="submit" value="Guardar Pedido">
+                <input type="hidden" th:field="*{fecha}"/>
+                <input type="hidden" th:field="*{cliente}"/>
+                <input type="hidden" th:field="*{vendedor}"/>
+                <div class="campo">
+                    <label for="selector">Prenda</label>
+                    <select id="selector" name="selector" required>
+                        <option th:each="p : ${prendas}" th:value="${p.id}" th:text="${p.nombre} + ' (' + ${p.unidades} + ' en stock)'" th:selected="${linea != null and linea.prendaid == p.id}"></option>
+                    </select>
+                </div>
+                <div class="campo"><label for="cantidad">Cantidad</label><input type="number" id="cantidad" name="cantidad" min="1" max="1000" th:value="${linea?.cantidad}" required></div>
+                <p class="ancho">Precio actual: <strong th:text="${#numbers.formatDecimal(pedidos.precioTotal, 1, 'POINT', 2, 'COMMA')} + ' €'"></strong>. Se vuelve a calcular al guardar.</p>
+                <fieldset th:replace="~{Plantillas/campos.html :: estados(${ {'En proceso', 'Completado', 'Cancelado'} })}"></fieldset>
+                <div class="ancho"><button type="submit" class="boton">Guardar cambios</button></div>
             </form>
-        </div>
-
-
+        </main>
     </body>
 </html>

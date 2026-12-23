@@ -1,45 +1,34 @@
 <!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
-<html>
-    <head th:include="~{Plantillas/plantillaHeader.html :: header}">
-    </head>
-    <body>
-        <div>
-            <a th:href="@{/pedidos}"><button class="arrow_box">Atras</button></a>
-        </div>
-        <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
-        <table>
-            <thead>
-                <tr>
-                    <th>DNI</th>
-                    <th>Nombre y Apellido</th>
-                    <th>Edad</th>
-                    <th>Email</th>
-                    <th>Telefono</th>
-                    <th>Dirección postal</th>
-                    
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="clientes : ${clientes}"> 
-                    <td th:text="${clientes.DNI}"></td>
-                    <td th:text="${clientes.nombre}"></td>
-                    <td th:text="${clientes.edat}"></td>
-                    <td th:text="${clientes.email}"></td>
-                    <td th:text="${clientes.telefono}"></td>
-                    <td th:text="${#numbers.formatInteger(clientes.dpostal, 5)}"></td>
-                    <td><a th:href="@{/pedidos/addpedido(cliente=${clientes.DNI})}">Seleccionar</a></td>
-                </tr>
-            </tbody>
-        </table>
-        <div class="busqueda">
-            <input type="text" name="search" placeholder="Buscar...">
-            <button type="submit"><a>Buscar</a></button>
-        </div>
-        
-
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('Clientes')}"></head>
+    <body class="app">
+        <aside th:replace="~{Plantillas/plantillaHeader.html :: menu}"></aside>
+        <main class="pagina">
+            <a class="volver" th:href="@{/pedidos}">Volver a pedidos</a>
+            <div class="titulo">
+                <h1>Clientes</h1>
+                <a class="boton" th:href="@{/pedidos/addclient}">Nuevo cliente</a>
+            </div>
+            <p th:if="${mensaje}" class="aviso bien" role="status" th:text="${mensaje}"></p>
+            <p th:if="${error}" class="aviso mal" role="alert" th:text="${error}"></p>
+            <p class="vacio" th:if="${#lists.isEmpty(clientes)}">Todavía no hay clientes.</p>
+            <div class="busqueda" th:unless="${#lists.isEmpty(clientes)}"><input type="search" placeholder="Buscar en la tabla" aria-label="Buscar en la tabla"></div>
+            <div class="tabla" th:unless="${#lists.isEmpty(clientes)}">
+                <table>
+                    <thead><tr><th>Nombre</th><th>DNI</th><th>Edad</th><th>Email</th><th>Teléfono</th><th>Código postal</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                        <tr th:each="c : ${clientes}">
+                            <td th:text="${c.nombre}"></td>
+                            <td th:text="${c.DNI}"></td>
+                            <td th:text="${c.edat}"></td>
+                            <td th:text="${c.email}"></td>
+                            <td th:text="${c.telefono}"></td>
+                            <td th:text="${#numbers.formatInteger(c.dpostal, 5)}"></td>
+                            <td class="acciones"><a th:href="@{/pedidos/addpedido(cliente=${c.DNI})}">Hacer pedido</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
     </body>
 </html>

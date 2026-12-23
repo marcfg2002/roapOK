@@ -38,7 +38,7 @@ The home page only shows the modules that the logged-in user's role can open.
 ## 🛠️ Tech stack
 
 - **Backend:** Java 17, Spring Boot 3.5 (Web, Data JPA, Security, Validation), Lombok
-- **Frontend:** Thymeleaf templates, Bootstrap 4 and Font Awesome (WebJars)
+- **Frontend:** Thymeleaf templates with shared fragments and a custom responsive stylesheet (no CSS framework)
 - **Database:** MySQL 8 with Hibernate
 - **Tests:** JUnit 5, Mockito and MockMvc on an in-memory H2 database
 
@@ -114,6 +114,7 @@ To see the SQL queries in the console, set `LOG_SQL=DEBUG` (and `LOG_SQL_PARAMS=
 
 ### Second round of fixes
 
+- **New interface:** side menu by role, readable tables and forms, works on phones, and modules shown as garment tags
 - **Returns:** editing one always failed, and each edit would have added all its units to stock again. Now only the difference is adjusted, and it shows in the stock history.
 - **Shipments:** editing one failed because the browser sends the time as `HH:mm`.
 - **Garments:** editing a garment created a duplicate instead of changing it.

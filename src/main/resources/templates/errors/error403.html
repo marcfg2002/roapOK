@@ -1,14 +1,12 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <title>Acceso denegado</title>
-        <meta charset="UTF-8"/>
-        <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
-    </head>
-    <body class="container py-5">
-        <div class="alert alert-danger" role="alert">
-            Acceso denegado. No tienes permisos para acceder a esta página o ejecutar esta acción.
-        </div>
-        <a class="btn btn-primary" th:href="@{/inicial}">Volver al inicio</a>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('No tienes acceso a esta página')}"></head>
+    <body class="acceso">
+        <div class="portada"><img th:src="@{/imatges/logo.png}" alt="ROAP"></div>
+        <main>
+            <h1>No tienes acceso a esta página</h1>
+            <p>Tu usuario no tiene permiso para abrirla o la sesión del formulario ha caducado. Vuelve al inicio e inténtalo de nuevo.</p>
+            <p><a class="boton" th:href="@{/inicial}">Ir al inicio</a></p>
+        </main>
     </body>
 </html>

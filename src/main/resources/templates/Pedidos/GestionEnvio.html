@@ -1,41 +1,33 @@
 <!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
-<html>
-    <head th:include="~{Plantillas/plantillaHeader.html :: header}">
-    </head>
-    <body>
-        <div>
-            <a href="/pedidos"><button class="arrow_box">Atras</button></a>
-        </div>
-        <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
-        <table class="tablas">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Estado del envío</th>
-                    <th>Fecha del envío</th>
-                    <th>Hora del envío</th>
-                    <th>Dirección del envio</th>
-                    
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="envios : ${envios}"> 
-                    <td th:text="${envios.ID}"></td>
-                    <td th:text="${envios.estado}"></td>
-                    <td th:text="${#dates.format(envios.fecha, 'dd/MM/yyyy')}"></td>
-                    <td th:text="${envios.hora}"></td>
-                    <td th:text="${envios.direccionenvio}"></td> 
-                    <td><a th:href="@{/pedidos/editarenvio/}+${envios.ID}">Editar</a></td>
-                </tr>
-            </tbody>
-        </table>
-        <div class="busqueda">
-            <input type="text" name="search" placeholder="Buscar...">
-            <button type="submit">Buscar</button>
-        </div>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('Envíos')}"></head>
+    <body class="app">
+        <aside th:replace="~{Plantillas/plantillaHeader.html :: menu}"></aside>
+        <main class="pagina">
+            <a class="volver" th:href="@{/pedidos}">Volver a pedidos</a>
+            <div class="titulo">
+                <h1>Envíos</h1>
+            </div>
+            <p th:if="${mensaje}" class="aviso bien" role="status" th:text="${mensaje}"></p>
+            <p th:if="${error}" class="aviso mal" role="alert" th:text="${error}"></p>
+            <p class="vacio" th:if="${#lists.isEmpty(envios)}">Los envíos se crean al hacer un pedido. Todavía no hay ninguno.</p>
+            <div class="busqueda" th:unless="${#lists.isEmpty(envios)}"><input type="search" placeholder="Buscar en la tabla" aria-label="Buscar en la tabla"></div>
+            <div class="tabla" th:unless="${#lists.isEmpty(envios)}">
+                <table>
+                    <thead><tr><th>Número</th><th>Pedido</th><th>Fecha</th><th>Hora</th><th>Dirección</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                        <tr th:each="e : ${envios}">
+                            <td th:text="${e.ID}"></td>
+                            <td th:text="${e.idpedido}"></td>
+                            <td th:text="${#dates.format(e.fecha, 'dd/MM/yyyy')}"></td>
+                            <td th:text="${#dates.format(e.hora, 'HH:mm')}"></td>
+                            <td th:text="${e.direccionenvio}"></td>
+                            <td><span class="estado" th:classappend="${e.estado}" th:text="${e.estado} ?: 'Sin estado'"></span></td>
+                            <td class="acciones"><a th:href="@{/pedidos/editarenvio/{id}(id=${e.ID})}">Editar</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
     </body>
 </html>

@@ -1,54 +1,24 @@
-<html>
-    <head th:include="~{Plantillas/plantillaHeader.html :: header}">
-    </head>
-    <body>
-        <div>
-            <a href="/pedidos/gestionenvio"><button class="arrow_box">Atras</button></a>
-        </div>
-        <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
-        <div class="vertical-div">
-            <h2>Modificar Envio</h2>
-            <form th:action="@{/guardarEnvio}" method="post" th:object="${envio}" class="form">
-                <p>
-                <fieldset>
-                    <legend>Estado del envio:</legend><br>
-                    <label>
-                        <input type="radio" id="estado" name="radio" value="Completado" th:field="*{estado}" required> Completado
-                    </label>
-                    <label>
-                        <input type="radio" id="envio" name="radio" value="En Envio" th:field="*{estado}" required> En envio
-                    </label>
-                    <label>
-                        <input type="radio" id="cancelado" name="radio" value="Cancelado" th:field="*{estado}" required> Cancelado
-                    </label>
-                </fieldset><br>
-                <span th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"/>
-                </p>
-                <p>
-                    <label for="fecha">Fecha:</label>
-                    <input type="date" id="fecha" name="fecha" th:field="*{fecha}"><br>
-                    <span th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"/>
-                </p>
-                <p>
-                    <label for="texto">Hora:</label>
-                    <input type="time" id="hora" name="hora" value="" th:field="*{hora}"><br>
-                    <span th:if="${#fields.hasErrors('hora')}" th:errors="*{hora}"/>
-                </p>
-                <p>
-                    <input type="hidden" th:field="*{idpedido}"/><br>
-                    <span th:if="${#fields.hasErrors('idpedido')}" th:errors="*{idpedido}"/>
-                </p>
-                <p>
-                    <input type="hidden" th:field="*{direccionenvio}"/><br>
-                    <span th:if="${#fields.hasErrors('direccionenvio')}" th:errors="*{direccionenvio}"/>
-                </p>
-                <p>
-                    <input type="hidden" th:field="*{ID}"/><br>
-                    <span th:if="${#fields.hasErrors('ID')}" th:errors="*{ID}"/>
-                </p>
-
-                <input type="submit" value="Guardar">
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('Editar envío')}"></head>
+    <body class="app">
+        <aside th:replace="~{Plantillas/plantillaHeader.html :: menu}"></aside>
+        <main class="pagina">
+            <a class="volver" th:href="@{/pedidos/gestionenvio}">Volver a envíos</a>
+            <div class="titulo">
+                <h1>Editar envío</h1>
+            </div>
+            <p th:if="${mensaje}" class="aviso bien" role="status" th:text="${mensaje}"></p>
+            <p th:if="${error}" class="aviso mal" role="alert" th:text="${error}"></p>
+            <form th:action="@{/guardarEnvio}" method="post" th:object="${envio}" class="ficha">
+                <input type="hidden" th:field="*{ID}"/>
+                <input type="hidden" th:field="*{idpedido}"/>
+                <div th:replace="~{Plantillas/campos.html :: campo('Fecha', 'fecha', 'date')}"></div>
+                <div th:replace="~{Plantillas/campos.html :: campo('Hora', 'hora', 'time')}"></div>
+                <div th:replace="~{Plantillas/campos.html :: campo('Dirección de envío', 'direccionenvio', 'text')}"></div>
+                <fieldset th:replace="~{Plantillas/campos.html :: estados(${ {'En Envio', 'Completado', 'Cancelado'} })}"></fieldset>
+                <div class="ancho"><button type="submit" class="boton">Guardar cambios</button></div>
             </form>
-        </div>
+        </main>
     </body>
 </html>

@@ -1,29 +1,20 @@
 <!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
-<html xmlns:th="http://www.thymeleaf.org">
-    <head th:include="~{Plantillas/plantillaHeader.html :: header}">
-        <meta charset="UTF-8">
-    </head>
-    <body>
-        <div>
-            <a th:href="@{/encargosproveedor}"><button class="arrow_box">Atras</button></a>
-        </div>
-        <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
-        <div class="vertical-div">
-            <h2>Añadir Categoria</h2>
-            <form th:action="@{/guardarCategoria}" method="post" th:object="${categorias}" class="form">
-                <input type="hidden" name="id" th:field="*{id}" />
-                <p>
-                    <label for="nombre">Nombre:</label>
-                    <input type="text" name="nombre" th:field="*{nombre}" required class="form-input"/><br>
-                    <span th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="red-text"/>
-                </p>
-                <input type="submit" name="enviar" value="Guardar" class="form-button"/>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('Categoría')}"></head>
+    <body class="app">
+        <aside th:replace="~{Plantillas/plantillaHeader.html :: menu}"></aside>
+        <main class="pagina">
+            <a class="volver" th:href="@{/encargosproveedor}">Volver a proveedor</a>
+            <div class="titulo">
+                <h1 th:text="${categorias.id == 0} ? 'Nueva categoría' : 'Editar categoría'">Categoría</h1>
+            </div>
+            <p th:if="${mensaje}" class="aviso bien" role="status" th:text="${mensaje}"></p>
+            <p th:if="${error}" class="aviso mal" role="alert" th:text="${error}"></p>
+            <form th:action="@{/guardarCategoria}" method="post" th:object="${categorias}" class="ficha">
+                <input type="hidden" th:field="*{id}"/>
+                <div th:replace="~{Plantillas/campos.html :: campo('Nombre', 'nombre', 'text')}"></div>
+                <div class="ancho"><button type="submit" class="boton">Guardar</button></div>
             </form>
-        </div>
+        </main>
     </body>
 </html>
-

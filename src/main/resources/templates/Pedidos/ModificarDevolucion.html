@@ -1,57 +1,34 @@
-<html>
-    <head  th:include="~{Plantillas/plantillaHeader.html :: header}">
-    </head>
-    <body>
-        <div>
-            <a href="/pedidos/gestiondevolucion"><button class="arrow_box">Atras</button></a>
-        </div>
-        <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
-        <div class="vertical-div">
-            <h2>Modificar Devolución</h2>
-            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-            <form th:action="@{/modificardevolucion}"  method="post" th:object="${devolucion}" class="form">
-                <p>
-                <label for="prenda">Producto:</label>
-                <select id="selector" name="selector">
-                    <option th:each="prenda : ${prenda}" th:value="${prenda.id}" th:text="${prenda.nombre}"
-                            th:selected="${devolucion.prendaId == prenda.id}"></option>
-                </select>
-                </p>
-                <p>
-                <label for="cantidad">Cantidad</label>
-                <input type="number" id="cantidad" name="cantidad" min="1" th:field="*{cantidad}" required><br>
-                <span th:if="${#fields.hasErrors('cantidad')}" th:errors="*{cantidad}" class="red-text"/>
-                </p>
-                <p>
-                <fieldset>
-                    <legend>Estado:</legend>
-                    <label>
-                        <input type="radio" id="devolucion" name="radio" value="En Devolución" th:field="*{estado}" required> En devolución
-                    </label>
-                    <label>
-                        <input type="radio" id="completado" name="radio" value="Completado" th:field="*{estado}" required> Completado
-                    </label>
-                    <label>
-                        <input type="radio" id="envio" name="radio" value="En Envio" th:field="*{estado}" required> En Envio
-                    </label>
-                    <label>
-                        <input type="radio" id="cancelado" name="radio" value="Cancelado" th:field="*{estado}" required> Cancelado
-                    </label>
-                </fieldset>
-                <span th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}" class="red-text"/>
-                </p>
-                <p>
-                <label for="cliente">Cliente:</label>
-                <select name="cliente">
-                    <option th:each="cliente : ${cliente}" th:value="${cliente.DNI}" th:text="${cliente.nombre}"
-                            th:selected="${devolucion.cliente == cliente.DNI}"></option>
-                </select>
-                </p>
-                <input type="hidden" th:field="*{fecha}"/>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('Editar devolución')}"></head>
+    <body class="app">
+        <aside th:replace="~{Plantillas/plantillaHeader.html :: menu}"></aside>
+        <main class="pagina">
+            <a class="volver" th:href="@{/pedidos/gestiondevolucion}">Volver a devoluciones</a>
+            <div class="titulo">
+                <h1>Editar devolución</h1>
+            </div>
+            <p th:if="${mensaje}" class="aviso bien" role="status" th:text="${mensaje}"></p>
+            <p th:if="${error}" class="aviso mal" role="alert" th:text="${error}"></p>
+            <form th:action="@{/modificardevolucion}" method="post" th:object="${devolucion}" class="ficha">
                 <input type="hidden" th:field="*{ID}"/>
-
-                <input type="submit" value="Guardar">
+                <input type="hidden" th:field="*{fecha}"/>
+                <div class="campo">
+                    <label for="cliente">Cliente</label>
+                    <select id="cliente" name="cliente" required>
+                        <option th:each="c : ${cliente}" th:value="${c.DNI}" th:text="${c.nombre} + ', ' + ${c.DNI}" th:selected="${devolucion.cliente == c.DNI}"></option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="selector">Prenda</label>
+                    <select id="selector" name="selector" required>
+                        <option th:each="p : ${prenda}" th:value="${p.id}" th:text="${p.nombre}" th:selected="${devolucion.prendaId == p.id}"></option>
+                    </select>
+                </div>
+                <div class="campo"><label for="cantidad">Cantidad</label><input type="number" min="1" th:field="*{cantidad}" required></div>
+                <fieldset th:replace="~{Plantillas/campos.html :: estados(${ {'En Devolución', 'En Envio', 'Completado', 'Cancelado'} })}"></fieldset>
+                <div class="ancho"><button type="submit" class="boton">Guardar cambios</button></div>
             </form>
-        </div>
+        </main>
     </body>
 </html>

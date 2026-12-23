@@ -1,44 +1,33 @@
 <!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
-<html>
-    <head  th:include="~{Plantillas/plantillaHeader.html :: header}">
-    </head>
-    <body>
-        <a href="/pedidos"><button class="arrow_box">Atras</button></a>
-        <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
-        <table class="tablas">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Fecha del pedido</th>
-                    <th>Cliente</th>
-                    <th>Estado del pedido</th>
-                    <th>Precio total</th>
-
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="pedidos : ${pedidos}"> 
-                    <td th:text="${pedidos.ID}"></td>
-                    <td th:text="${#dates.format(pedidos.fecha, 'dd/MM/yyyy')}"></td>
-                    <td th:text="${pedidos.cliente}"></td>
-                    <td th:text="${pedidos.estado}"></td> 
-                    <td th:text="${pedidos.precioTotal}"></td> 
-                    <td><a th:href="@{/pedidos/editarpedidos/}+${pedidos.ID}">Editar</a></td>
-                    <td>
-                            <form th:action="@{/pedidos/eliminarpedidos/{id}(id=${pedidos.ID})}" method="post" onsubmit="return confirm('¿Dar de baja este pedido? Sus unidades vuelven al stock.')">
-                                <button type="submit" class="btn btn-link p-0">Dar de baja</button>
-                            </form>
-                        </td>
-                </tr>
-            </tbody>
-        </table>
-        <div class="busqueda">
-            <input type="text" name="search" placeholder="Buscar...">
-            <button type="submit"><a>Buscar</a></button>
-        </div>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('Pedidos de clientes')}"></head>
+    <body class="app">
+        <aside th:replace="~{Plantillas/plantillaHeader.html :: menu}"></aside>
+        <main class="pagina">
+            <a class="volver" th:href="@{/pedidos}">Volver a pedidos</a>
+            <div class="titulo">
+                <h1>Pedidos de clientes</h1>
+                <a class="boton" th:href="@{/pedidos/addpedido}">Nuevo pedido</a>
+            </div>
+            <p th:if="${mensaje}" class="aviso bien" role="status" th:text="${mensaje}"></p>
+            <p th:if="${error}" class="aviso mal" role="alert" th:text="${error}"></p>
+            <p class="vacio" th:if="${#lists.isEmpty(pedidos)}">Todavía no hay pedidos.</p>
+            <div class="busqueda" th:unless="${#lists.isEmpty(pedidos)}"><input type="search" placeholder="Buscar en la tabla" aria-label="Buscar en la tabla"></div>
+            <div class="tabla" th:unless="${#lists.isEmpty(pedidos)}">
+                <table>
+                    <thead><tr><th>Número</th><th>Fecha</th><th>Cliente</th><th>Estado</th><th class="num">Total</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                        <tr th:each="p : ${pedidos}">
+                            <td th:text="${p.ID}"></td>
+                            <td th:text="${#dates.format(p.fecha, 'dd/MM/yyyy')}"></td>
+                            <td th:text="${p.cliente}"></td>
+                            <td><span class="estado" th:classappend="${p.estado}" th:text="${p.estado} ?: 'Sin estado'"></span></td>
+                            <td class="num" th:text="${#numbers.formatDecimal(p.precioTotal, 1, 'POINT', 2, 'COMMA')} + ' €'"></td>
+                            <td class="acciones"><a th:href="@{/pedidos/editarpedidos/{id}(id=${p.ID})}">Editar</a><form th:action="@{/pedidos/eliminarpedidos/{id}(id=${p.ID})}" method="post" onsubmit="return confirm('¿Dar de baja este pedido? Sus unidades vuelven al stock.')"><button type="submit" class="enlace">Dar de baja</button></form></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
     </body>
 </html>

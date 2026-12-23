@@ -1,34 +1,31 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-    <head th:include="~{Plantillas/plantillaHeader.html :: header}">
-        <meta charset="UTF-8">
-    </head>
-    <body>
-        <div>
-            <a th:href="@{/inventario}"><button class="arrow_box">Atras</button></a>
-        </div>
-        <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
-        <div class="vertical-div inventario">
-            <div class="title-div">
-                <h2 class="mb-3">Historial de stock</h2>
-                <h4 th:if="${!#lists.isEmpty(movimientos)}" th:text="${movimientos[0].prenda}"></h4>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('Historial de stock')}"></head>
+    <body class="app">
+        <aside th:replace="~{Plantillas/plantillaHeader.html :: menu}"></aside>
+        <main class="pagina">
+            <a class="volver" th:href="@{/inventario}">Volver a inventario</a>
+            <div class="titulo">
+                <h1>Historial de stock</h1>
             </div>
-            <p th:if="${#lists.isEmpty(movimientos)}">Esta prenda todavía no tiene movimientos.</p>
-            <table class="tablas" th:unless="${#lists.isEmpty(movimientos)}">
-                <thead>
-                    <tr><th>Fecha</th><th>Cambio</th><th>Stock final</th><th>Motivo</th><th>Usuario</th></tr>
-                </thead>
-                <tbody>
-                    <tr th:each="m : ${movimientos}">
-                        <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}"></td>
-                        <td th:text="${m.cantidad > 0} ? '+' + ${m.cantidad} : ${m.cantidad}"
-                            th:classappend="${m.cantidad > 0} ? 'text-success' : 'text-danger'"></td>
-                        <td th:text="${m.stockResultante}"></td>
-                        <td th:text="${m.motivo}"></td>
-                        <td th:text="${m.usuario}"></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+            <p th:if="${mensaje}" class="aviso bien" role="status" th:text="${mensaje}"></p>
+            <p th:if="${error}" class="aviso mal" role="alert" th:text="${error}"></p>
+            <p th:unless="${#lists.isEmpty(movimientos)}"><strong th:text="${movimientos[0].prenda}"></strong></p>
+            <p class="vacio" th:if="${#lists.isEmpty(movimientos)}">Esta prenda todavía no tiene movimientos.</p>
+            <div class="tabla" th:unless="${#lists.isEmpty(movimientos)}">
+                <table>
+                    <thead><tr><th>Fecha</th><th class="num">Cambio</th><th class="num">Stock final</th><th>Motivo</th><th>Usuario</th></tr></thead>
+                    <tbody>
+                        <tr th:each="m : ${movimientos}">
+                            <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td class="num" th:text="${m.cantidad > 0} ? '+' + ${m.cantidad} : ${m.cantidad}" th:classappend="${m.cantidad > 0} ? 'mas' : 'menos'"></td>
+                            <td class="num" th:text="${m.stockResultante}"></td>
+                            <td th:text="${m.motivo}"></td>
+                            <td th:text="${m.usuario}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
     </body>
 </html>

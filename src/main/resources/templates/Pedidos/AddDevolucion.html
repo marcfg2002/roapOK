@@ -1,40 +1,32 @@
-<html>
-    <head th:include="~{Plantillas/plantillaHeader.html :: header}">
-    </head>
-    <body class="d-flex flex-column h-100">
-        <div>
-            <a th:href="@{/pedidos}"><button class="arrow_box">Atras</button></a>
-        </div>
-
-        <div>
-            <h2>Añadir Devolución</h2>
-            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-            <form th:action="@{/guardarDevolucion}" method="post" th:object="${devolucion}" class="form">
-                <p>
-                    <label for="producto">Producto:</label>
-                    <select id="selector" name="selector">
-                        <option th:each="prendas : ${prendas}" th:value="${prendas.id}" th:text="${prendas.nombre}"></option>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('Nueva devolución')}"></head>
+    <body class="app">
+        <aside th:replace="~{Plantillas/plantillaHeader.html :: menu}"></aside>
+        <main class="pagina">
+            <a class="volver" th:href="@{/pedidos}">Volver a pedidos</a>
+            <div class="titulo">
+                <h1>Nueva devolución</h1>
+            </div>
+            <p th:if="${mensaje}" class="aviso bien" role="status" th:text="${mensaje}"></p>
+            <p th:if="${error}" class="aviso mal" role="alert" th:text="${error}"></p>
+            <form th:action="@{/guardarDevolucion}" method="post" class="ficha">
+                <div class="campo">
+                    <label for="cliente">Cliente</label>
+                    <select id="cliente" name="cliente" required>
+                        <option th:each="c : ${cliente}" th:value="${c.DNI}" th:text="${c.nombre} + ', ' + ${c.DNI}"></option>
                     </select>
-                </p>
-                <p>
-                    <label for="fecha">Fecha:</label>
-                    <input type="date" id="fecha" name="fecha" th:field="*{fecha}" required>
-                </p>
-                <p>
-                    <label for="cantidad">Cantidad:</label>
-                    <input type="number" id="cantidad" name="cantidad" min="1" required>
-                </p>
-                <p>
-                    <label for="cliente">Cliente:</label>
-                    <select name="cliente">
-                        <option th:each="cliente : ${cliente}" th:value="${cliente.DNI}" th:text="${cliente.nombre}"></option>
+                </div>
+                <div class="campo">
+                    <label for="selector">Prenda</label>
+                    <select id="selector" name="selector" required>
+                        <option th:each="p : ${prendas}" th:value="${p.id}" th:text="${p.nombre}"></option>
                     </select>
-                </p>
-                <input type="submit" value="Guardar">
+                </div>
+                <div class="campo"><label for="cantidad">Cantidad</label><input type="number" id="cantidad" name="cantidad" min="1" value="1" required></div>
+                <div class="campo"><label for="fecha">Fecha</label><input type="date" id="fecha" name="fecha" required></div>
+                <div class="ancho"><button type="submit" class="boton">Registrar devolución</button></div>
             </form>
-        </div>
-        <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
-
-
+        </main>
     </body>
 </html>

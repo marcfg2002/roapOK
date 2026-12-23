@@ -1,455 +1,135 @@
-/*
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to edit this template
-*/
-/* 
-    Created on : 25 may 2023, 9:11:19
-    Author     : Adrix
-*/
+/* ROAP: los colores salen del logo (ciruela de las letras y rosa de la bolsa) */
+@font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(../fonts/barlow-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(../fonts/barlow-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(../fonts/barlow-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: swap; src: url(../fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2"); }
 
 :root {
-    scroll-behavior: smooth;
+    --ciruela: #6b1d49;
+    --ciruela-oscuro: #4d1233;
+    --rosa: #ec6aa6;
+    --rosa-claro: #fde7f1;
+    --tinta: #2f1524;
+    --gris: #755f6b;
+    --linea: #e8d9e1;
+    --verde: #1d6b47;
+    --rojo: #b3202f;
 }
 
-body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    /* min-height en lugar de height: las páginas largas crecen en vez de cortarse por arriba */
-    min-height: 100vh;
-    margin: 0;
-    padding: 130px 16px 90px; /* espacio para la cabecera y el pie, que son fijos */
-    box-sizing: border-box;
-    background-color: #fce8f1;
-}
-.campologin {
-    border: 2px solid;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background-color: #FFFFFF;
-}
-.campologin img{
-    width: 400px;
-    height: 400px;
+*, ::before, ::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 400 1rem/1.5 Barlow, system-ui, sans-serif; color: var(--tinta); background: #fff; }
+h1, h2 { font-family: "Barlow Semi Condensed", Barlow, sans-serif; font-weight: 600; line-height: 1.15; margin: 0; }
+h1 { font-size: 2.1rem; color: var(--ciruela); }
+h2 { font-size: 1.3rem; }
+p { margin: 0; }
+a { color: var(--ciruela); text-underline-offset: 3px; }
+a:hover { color: var(--ciruela-oscuro); }
+:focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
+[hidden] { display: none !important; }
 
-}
-.campologin p{
-    font-size: 20px;
-}
-.campologin input[type="text"],
-.campologin input[type="password"] {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 10px;
-    border: 1px solid #ccc;
-    border-radius: 3px;
-}
-.campologin input[type="submit"] {
-    display: block;
-    margin: 0 auto;
-    border-radius: 10px;
-    text-align: center;
-    margin-bottom: 10px;
-}
-.button {
-    display: inline-block;
-    width: 270px;
-    height: 80px;
-    text-align: center;
-    border: none;
-    background-color: #f4accf;
-    cursor: pointer;
-    margin-top: 50px;
-    margin-right: 100px;
-    border: 2px solid black;
-    font-size: 20px;
-    border-radius: 10px;
-}
-.navegacionsuperior button{
-    width: 230px;
-    font-size: 22px;
-    padding: 10px 20px;
-    margin-right: 10px;
-    background-color: #f4accf;
-    color: blue;
-    border: 1px solid black;
-}
-.vertical-div{
-    display: flex;
-    flex-direction: column;
-}
-.vertical-div > *:not(:last-child) {
-    margin-bottom: 10px;
-}
-.vertical-div h2{
-    margin-bottom: 80px;
-}
+/* ---------- estructura ---------- */
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); }
+.menu { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; padding: 18px 14px; background: var(--ciruela); color: #fff; }
+.menu a { color: #fff; text-decoration: none; }
+.menu .marca { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; font: 600 1.5rem "Barlow Semi Condensed", sans-serif; letter-spacing: .06em; }
+.menu .marca img { width: 54px; height: 54px; padding: 3px; border-radius: 50%; background: #fff; object-fit: contain; }
+.menu nav { display: grid; gap: 2px; }
+.menu nav a { padding: 9px 12px; border-radius: 6px; font-weight: 500; }
+.menu nav a:hover { background: var(--ciruela-oscuro); }
+.menu nav a.actual { background: #fff; color: var(--ciruela); font-weight: 600; }
+.menu .sesion { margin-top: auto; padding: 14px 12px 0; border-top: 1px solid rgba(255, 255, 255, .25); }
+.menu .sesion strong { display: block; font-weight: 600; }
+.menu .sesion a { text-decoration: underline; }
 
-.nombreformulario{
-    margin-bottom: 20px;
-}
-.separar-derecha {
-    margin-left: 120px;
-}
+.pagina { padding: 34px clamp(18px, 4vw, 56px) 60px; max-width: 1280px; }
+.pagina > * + * { margin-top: 22px; }
+.titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.volver { display: inline-block; font-weight: 500; }
+.volver + * { margin-top: 8px; }
 
-.center-top {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-}
-.botoneslogin {
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    margin-bottom: 10px;
-    border-radius: 10px;
-    font-size: 17px;
-}
-.cerrarsesion {
-    position: fixed;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    margin-bottom: 10px;
-}
-.footere {
-    background-color: #f4accf;
-    position: fixed;
-    height: 7%;
-    width: 100%;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    margin-bottom: 0px;
-}
-.footere div{
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    top: 0;
-    left: 0;
-}
-.cerrarsesion button{
-    background-color: #f4accf;
-    border-radius: 10px;
-    font-size: 20px;
-    padding: 10px 20px;
-}
-.buttonmodulos {
-    width: 300px;
-    height: 200px;
-    border: 2px solid black;
-    margin: 0 10px;
-    display: inline-block;
-    text-align: center;
-    background-color: #f4accf;
-    cursor: pointer;
-}
+/* ---------- botones y avisos ---------- */
+.boton { display: inline-block; padding: 10px 18px; border: 1px solid var(--ciruela); border-radius: 6px; background: var(--ciruela); color: #fff; font: 600 1rem Barlow, sans-serif; text-decoration: none; cursor: pointer; }
+.boton:hover { background: var(--ciruela-oscuro); color: #fff; }
+.boton.claro { background: #fff; color: var(--ciruela); }
+.boton.claro:hover { background: var(--rosa-claro); }
+.boton.mini { padding: 6px 12px; font-size: .95rem; }
+.enlace { padding: 0; border: 0; background: none; color: var(--rojo); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.aviso { padding: 12px 16px; border-left: 4px solid var(--ciruela); background: var(--rosa-claro); }
+.aviso.mal { border-color: var(--rojo); background: #fdecee; color: #7d1420; }
+.aviso.bien { border-color: var(--verde); background: #e8f4ee; color: #124a30; }
+.aviso ul { margin: 6px 0 0; padding-left: 20px; }
 
+/* ---------- inicio: cada módulo es la etiqueta de una prenda ---------- */
+.etiquetas { display: flex; flex-wrap: wrap; gap: 34px 30px; padding-top: 34px; }
+.etiqueta { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 190px; height: 250px; padding: 20px 14px 22px; background: var(--rosa-claro); color: var(--ciruela); text-decoration: none; text-align: center;
+    clip-path: polygon(26% 0, 74% 0, 100% 17%, 100% 100%, 0 100%, 0 17%); }
+.etiqueta::before { content: ""; position: absolute; top: 18px; left: 50%; width: 28px; height: 28px; margin-left: -14px; border: 4px solid var(--ciruela); border-radius: 50%; background: #fff; }
+.etiqueta img { width: 84px; height: 84px; margin-bottom: 20px; object-fit: contain; }
+.etiqueta span { font: 600 1.35rem/1.15 "Barlow Semi Condensed", sans-serif; }
+.etiqueta:hover, .etiqueta:focus-visible { background: var(--rosa); color: var(--ciruela-oscuro); }
+.cordel { position: relative; }
+.cordel::before { content: ""; position: absolute; top: -34px; left: 50%; width: 2px; height: 54px; margin-left: -1px; background: var(--ciruela); z-index: 1; }
 
-.buttonmodulos img {
-    width: 100px; /* Ajusta el ancho deseado de la imagen */
-    height: 100px; /* Ajusta el alto deseado de la imagen */
-    object-fit: cover; /* Ajusta el modo de ajuste de la imagen */
-}
+/* ---------- portadas de módulo ---------- */
+.tareas { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px 44px; }
+.tareas h2 { padding-bottom: 8px; border-bottom: 2px solid var(--rosa); }
+.tareas a { display: block; padding: 12px 0; border-bottom: 1px solid var(--linea); font-size: 1.08rem; font-weight: 500; }
 
-.buttonmodulos p {
-    display: block;
-    margin-top: 30px;
-    margin-bottom: 0px;
-    font-size: 20px;
-}
-.contenedor {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 95vh; /* Ajusta la altura según tus necesidades */
-}
+/* ---------- tablas ---------- */
+.tabla { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 10px; border-bottom: 2px solid var(--ciruela); text-align: left; font-weight: 600; white-space: nowrap; }
+td { padding: 11px 10px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+tbody tr:hover { background: #fdf6fa; }
+.num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+td.acciones { white-space: nowrap; }
+td.acciones > * { display: inline-block; margin-right: 14px; }
+td.acciones form { margin-bottom: 0; }
+.vacio { padding: 26px 0; color: var(--gris); }
+.estado { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #fdf0d5; color: #6d4800; font-size: .92rem; font-weight: 500; white-space: nowrap; }
+.estado.Completado { background: #dff0e7; color: #124a30; }
+.estado.Cancelado { background: #ece8ea; color: #5a4b53; }
+.mas { color: var(--verde); } .menos { color: var(--rojo); }
+.bajo { color: var(--rojo); font-weight: 600; }
+.busqueda input { width: min(340px, 100%); }
 
-/*.itemmodulos {
-    width: 304px;
-    height: 204px;
-    border: 2px solid black;
-    margin: 0 10px;  Ajusta el valor según la separación deseada 
-}*/
-.user {
-    height: 120px;
-    border: 1px solid black;
-    background-color: #f4accf;
-    display:flex;
-    align-items:center;
-    margin-top:0px;
+/* ---------- formularios ---------- */
+input, select { width: 100%; padding: 9px 11px; border: 1px solid #b79fac; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
+input[type=radio], input[type=checkbox] { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--ciruela); vertical-align: -3px; }
+input[readonly] { background: #f5eff2; }
+.ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 26px; max-width: 720px; }
+.ficha .ancho { grid-column: 1 / -1; }
+.campo label, .ficha legend { display: block; margin-bottom: 5px; font-size: 1rem; font-weight: 600; }
+.campo small { color: var(--gris); font-size: .92rem; }
+.campo .error { display: block; margin-top: 4px; color: var(--rojo); }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.opciones { display: flex; flex-wrap: wrap; gap: 10px 22px; }
 
-    position: absolute;
-    top: 0;
-    right: 0;
-}
+/* ---------- inventario ---------- */
+.cifras { display: flex; flex-wrap: wrap; gap: 16px 48px; margin-bottom: 0; }
+.cifras dt { font-weight: 500; color: var(--gris); }
+.cifras dd { margin: 0; font: 600 1.7rem/1.1 "Barlow Semi Condensed", sans-serif; }
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.filtros input[type=text] { width: 260px; } .filtros select { width: 210px; }
+.ajuste { display: flex; gap: 6px; }
+.ajuste select { width: 98px; } .ajuste input[type=number] { width: 60px; } .ajuste input[type=text] { width: 96px; }
+.ajuste select, .ajuste input { padding: 6px 8px; }
 
-.user img {
-    margin: 10px;
-    object-fit: cover;
-    border-radius: 50%;
-}
+/* ---------- páginas sin menú: login, contraseña y errores ---------- */
+.acceso { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.acceso .portada { display: grid; place-items: center; background: var(--rosa-claro); }
+.acceso .portada img { width: min(420px, 78%); }
+.acceso main { align-self: center; width: min(380px, 100% - 40px); margin: 40px auto; }
+.acceso main > * + * { margin-top: 18px; }
+.acceso form { display: grid; gap: 16px; }
 
-.user p {
-    margin-top: 0px;
-    margin-bottom: 0px;
-    margin-right: 50px;
-    font-size: 20px;
-
+@media (max-width: 860px) {
+    .app { display: block; }
+    .menu { position: static; height: auto; padding: 12px 14px; }
+    .menu .marca { margin-bottom: 8px; font-size: 1.25rem; } .menu .marca img { width: 40px; height: 40px; }
+    .menu nav { display: flex; overflow-x: auto; } .menu nav a { white-space: nowrap; }
+    .menu .sesion { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; }
+    .pagina { padding-top: 22px; }
+    .acceso { grid-template-columns: 1fr; align-content: start; } .acceso .portada { padding: 14px; } .acceso .portada img { width: 170px; }
 }
-.botonatras {
-    display: inline-block;
-    background-color: #f4acce;
-    font-size: 20px;
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    margin: 10px;
-}
-.arrow_box {
-
-    display: inline-block;
-    background-color: #f4acce;
-    font-size: 20px;
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    margin: 10px;
-
-    background: #f4acce;
-    border: 1px solid #000000;
-}
-.arrow_box:after, .arrow_box:before {
-    right: 100%;
-    top: 50%;
-    border: solid transparent;
-    content: "";
-    height: 0;
-    width: 0;
-    position: absolute;
-    pointer-events: none;
-}
-
-.arrow_box:after {
-    border-color: rgba(244, 172, 206, 0);
-    border-right-color: #f4acce;
-    border-width: 30px;
-    margin-top: -30px;
-}
-.arrow_box:before {
-    border-color: rgba(0, 0, 0, 0);
-    border-right-color: #000000;
-    border-width: 31px;
-    margin-top: -31px;
-}
-/* Establecer el ancho máximo de la tabla */
-table {
-    max-height: 600px;
-    width: 800px; /* Tamaño de la tabla */
-    border-collapse: collapse;
-    
-}
-
-th, td {
-
-    padding: 8px;
-    border: 1px solid #92416a;
-}
-
-th {
-    background-color: #de6aa5;
-}
-
-/* Estilos para el cuerpo de la tabla */
-tbody {
-    background-color: #ffffff;
-    max-height: 200px; /* Tamaño máximo del cuerpo de la tabla */
-    overflow-y: auto; /* Barra de desplazamiento vertical si se excede el tamaño */
-}
-
-
-/* Estilos para los enlaces */
-a {
-    color: blue;
-    text-decoration: none;
-}
-
-a:hover {
-    text-decoration: underline;
-}
-/* Estilo general del formulario */
-.formulario {
-    display: inline-block;
-    width: 300px;
-    padding: 10px;
-    margin: 10px;
-    border: 1px solid #000000;
-    text-align: center;
-}
-
-/* Estilo para el título del formulario */
-.formulario h2 {
-    font-size: 18px;
-    margin-top: 0;
-}
-
-/* Estilo para las imágenes */
-.formulario img {
-    margin-bottom: 10px;
-    height: 100px;
-    width: 100px;
-}
-
-/* Estilo para los checkboxes */
-.formulario label.checkbox {
-    display: block;
-    margin-bottom: 5px;
-}
-
-/* Estilo para los checkboxes marcados */
-.formulario label.checkbox input[type="checkbox"] {
-    margin-right: 5px;
-}
-
-/* Estilo para el botón de guardar */
-.formulario input[type="submit"] {
-    display: block;
-    margin-top: 10px;
-    background-color: #f4acce;
-    color: #000000;
-    border: 1px solid #000000;
-    padding: 8px 16px;
-    cursor: pointer;
-}
-
-/* Cambiar estilo del botón de guardar al pasar el mouse por encima */
-.formulario input[type="submit"]:hover {
-    background-color: #F48FBF;
-}
-/* Estilos para el formulario */
-.form {
-    margin-top: 50px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-}
-
-.form label {
-    margin-right: 10px;
-    width: 175px;
-    font-size: 21px;
-}
-
-.form input {
-    width: 200px;
-}
-.form input [type="number"]{
-    width: 200px;
-}
-.form input[type="submit"] {
-    display: block;
-    margin-top: 10px;
-    background-color: #f4acce;
-    color: #000000;
-    border: 1px solid #000000;
-    padding: 8px 16px;
-    cursor: pointer;
-}
-.form select {
-    padding: 8px;
-    font-size: 17px;
-    width: 200px; /* Ajusta el ancho según tus necesidades */
-}
-.form p {
-    margin-top: 10px;
-}
-.tituloformulario{
-    text-align: center;
-    position: fixed;
-    top: 100px;
-}
-h2 {
-    text-align: center;
-}
-.buttonsmall{
-    display: inline-block;
-    width: 150px;
-    height: 40px;
-    text-align: center;
-    margin-left: 10px;
-    border: none;
-    background-color: #f4accf;
-    cursor: pointer;
-    border: 2px solid black;
-    font-size: 20px;
-    border-radius: 10px;
-}
-.derecha{
-    margin-left: 160px;
-}
-.tablas{
-    margin-top: -200px;
-    width: 100%;
-    border-collapse: collapse;
-}
-
-/* Estilo para el encabezado de la tabla */
-.tablas thead {
-    background-color: #f2f2f2;
-}
-
-.tablas thead th {
-    padding: 10px;
-    text-align: left;
-}
-
-/* Estilo para las celdas del cuerpo de la tabla */
-.tablas tbody td {
-    padding: 10px;
-}
-
-/* Estilo para las filas alternas */
-.tablas tbody tr {
-    background-color: #f9f9f9;
-}
-
-.busqueda {
-    margin-left: 160px;
-    margin-right: 100px;
-}
-.busqueda input{
-    margin-bottom: 10px;
-}
-
-.red-text {
-      color: red;
-    }
-    
-/* Inventario: tabla ancha y bloques en columna */
-.vertical-div.inventario {
-    display: block; /* en columna flex las tablas largas se solapaban */
-    width: min(1150px, 100%);
-}
-.inventario > * + * {
-    margin-top: 16px;
-}
-.inventario table {
-    width: 100%;
-}
-.inventario .resumen {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-}
+@media (max-width: 560px) { .ficha { grid-template-columns: 1fr; } .etiquetas { gap: 34px 14px; } .etiqueta { width: 155px; height: 215px; } h1 { font-size: 1.8rem; } }

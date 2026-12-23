@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Campo de formulario con su etiqueta y su error. Se usa dentro de un form con th:object. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <body>
+        <div th:fragment="campo(etiqueta, nombre, tipo)" class="campo">
+            <label th:for="${nombre}" th:text="${etiqueta}"></label>
+            <input th:type="${tipo}" th:field="*{__${nombre}__}" th:id="${nombre}" step="any" required>
+            <span class="error" th:if="${#fields.hasErrors('__${nombre}__')}" th:errors="*{__${nombre}__}"></span>
+        </div>
+        <fieldset th:fragment="estados(valores)" class="ancho">
+            <legend>Estado</legend>
+            <div class="opciones">
+                <label th:each="v : ${valores}"><input type="radio" name="estado" th:value="${v}" th:checked="*{estado} == ${v}" required> <span th:text="${v}"></span></label>
+            </div>
+        </fieldset>
+    </body>
+</html>

@@ -59,7 +59,7 @@ public class WebApplication {
                 .authorizeHttpRequests(requests -> requests
                         // Públic: login, recuperar contrasenya, recursos estàtics i pàgina d'error
                         .requestMatchers("/login", "/remember", "/errors/**",
-                                "/css/**", "/js/**", "/imatges/**", "/webjars/**").permitAll()
+                                "/css/**", "/js/**", "/fonts/**", "/imatges/**").permitAll()
                         // Gestió d'usuaris i mòduls: només administradors
                         .requestMatchers("/gestionusers", "/gestionusers/**", "/guardarUsuario",
                                 "/gestionmodulo", "/guardarModulo").hasAuthority(ADMIN)
@@ -70,7 +70,7 @@ public class WebApplication {
                         .requestMatchers("/encargosproveedor", "/consultarEncargo",
                                 "/añadirPrenda", "/gestionarPrendas", "/guardarPrenda", "/editar/**", "/eliminar/**",
                                 "/añadirCategoria", "/gestionarCategoria", "/guardarCategoria", "/editarcat/**",
-                                "/eliminarcat/**", "/seleccionarCategoria").hasAnyAuthority(ADMIN, PROVEIDOR)
+                                "/eliminarcat/**").hasAnyAuthority(ADMIN, PROVEIDOR)
                         // Inventari: administradors i personal de comandes
                         .requestMatchers("/inventario", "/inventario/**").hasAnyAuthority(ADMIN, COMANDES)
                         // Comandes, clients, enviaments i devolucions

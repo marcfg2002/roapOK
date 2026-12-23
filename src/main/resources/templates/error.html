@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Plantillas/plantillaHeader.html :: header('No se ha podido abrir la página')}"></head>
+    <body class="acceso">
+        <div class="portada"><img th:src="@{/imatges/logo.png}" alt="ROAP"></div>
+        <main>
+            <h1>No se ha podido abrir la página</h1>
+            <p th:if="${status == 404}">La dirección no existe. Puede que el enlace sea antiguo o esté mal escrito.</p>
+            <p th:unless="${status == 404}">Ha fallado algo al preparar la página. Vuelve al inicio y repite la operación.</p>
+            <p><a class="boton" th:href="@{/inicial}">Ir al inicio</a></p>
+        </main>
+    </body>
+</html>
