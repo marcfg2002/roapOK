@@ -14,7 +14,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
         <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
         <div class="vertical-div">
             <h2>Añadir Categoria</h2>
-            <form action="/guardarCategoria" method="post" th:object="${categorias}" class="form">
+            <form th:action="@{/guardarCategoria}" method="post" th:object="${categorias}" class="form">
                 <input type="hidden" name="id" th:field="*{id}" />
                 <p>
                     <label for="nombre">Nombre:</label>

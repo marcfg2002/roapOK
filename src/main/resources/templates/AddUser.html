@@ -40,7 +40,7 @@
                 </p>
                 <p>
                     <label for="contra" >Contraseña</label>
-                    <input type="text" id="contra" name="contra" th:field="*{contra}" required><br>
+                    <input type="password" autocomplete="new-password" id="contra" name="contra" th:field="*{contra}" required><br>
                     <span th:if="${#fields.hasErrors('contra')}" th:errors="*{contra}" class="red-text"/>
                 </p>
                 <p>

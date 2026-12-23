@@ -14,11 +14,10 @@ import cat.copernic.roap.models.Envio;
 import cat.copernic.roap.models.Pedidos;
 import java.util.ArrayList;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 
 /**
  *
@@ -44,11 +43,6 @@ public class ControladorGestionDevolucion {
      */
     @GetMapping("/pedidos/gestiondevolucion")
     public String ConsultarDevolucion(Model model) { //Aquest és el mètode que generarà la resposta (recurs a retornar)
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
 
         
         model.addAttribute("devoluciones", devolucionService.listarDevolucion());
@@ -62,7 +56,7 @@ public class ControladorGestionDevolucion {
      * @param devolucion la devolución a eliminar
      * @return la redirección a la página "/pedidos/gestiondevolucion"
      */
-    @GetMapping("/pedidos/eliminardevolucion/{ID}")
+    @PostMapping("/pedidos/eliminardevolucion/{ID}")
     public String eliminarDevolucion(Devolucion devolucion) {
 
         /*Eliminem el gos passat per paràmetre, al qual li correspón l'idgos de @GetMapping mitjançant 
@@ -76,23 +70,17 @@ public class ControladorGestionDevolucion {
      *
      * @param devolucion la devolución a editar
      * @param model      el modelo utilizado para enviar datos a la vista
-     * @return la vista "Pedidos/modificardevolucion" con el formulario de edición
+     * @return la vista "Pedidos/ModificarDevolucion" con el formulario de edición
      */
     @GetMapping("/pedidos/editardevolucion/{ID}")
     public String editarDevolucion(Devolucion devolucion, Model model) {
         
         /*Cerquem el gos passat per paràmetre, al qual li correspón l'idgos de @GetMapping mitjançant 
          *el mètode cercarGos de la capa de servei.*/
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
-        model.addAttribute("quantity", devolucion.getCantidad());
         model.addAttribute("cliente", ClienteService.listarCliente());
         model.addAttribute("prenda", prendaService.listarPrenda());
         model.addAttribute("devolucion", devolucionService.buscarDevolucion(devolucion));
 
-        return "Pedidos/modificardevolucion"; //Retorna la pàgina amb el formulari de les dades del gos
+        return "Pedidos/ModificarDevolucion"; //Retorna la pàgina amb el formulari de les dades del gos
     }
 }

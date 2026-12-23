@@ -14,12 +14,13 @@
                 <label for="prendas">Producto:</label>
                 <select id="selector" name="selector">
                     <option th:each="prendas : ${prendas}" th:value="${prendas.id}"
+                            th:selected="${linea != null and linea.prendaid == prendas.id}"
                             th:text="${prendas.nombre} + ' (' + ${prendas.unidades} + ' en stock)'"></option>
                 </select>
                 </p>
                 <p>
                 <label for="cantidad">Cantidad:</label>
-                <input type="number" id="cantidad" name="cantidad" min="1" max="100" required>
+                <input type="number" id="cantidad" name="cantidad" min="1" max="1000" th:value="${linea?.cantidad}" required>
                 </p>
                 <p>
                 <label for="precio_total">Precio Total:</label>
@@ -30,13 +31,13 @@
                 <fieldset>
                     <legend>Estado:</legend>
                     <label>
-                        <input type="radio" id="completado" name="radio" value="Completado" th:field="*{estado}"> Completado
+                        <input type="radio" id="completado" name="radio" value="Completado" th:field="*{estado}" required> Completado
                     </label>
                     <label>
-                        <input type="radio" id="envio" name="radio" value="envio" th:field="*{estado}"> En proceso
+                        <input type="radio" id="envio" name="radio" value="En proceso" th:field="*{estado}" required> En proceso
                     </label>
                     <label>
-                        <input type="radio" id="cancelado" name="radio" value="cancelado" th:field="*{estado}"> Cancelado
+                        <input type="radio" id="cancelado" name="radio" value="Cancelado" th:field="*{estado}" required> Cancelado
                     </label>
                 </fieldset>
                 <span th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}" class="red-text"/>

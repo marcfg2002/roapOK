@@ -55,18 +55,17 @@ public class WebApplication {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-                // Els formularis no envien token CSRF; es manté desactivat com a l'original
-                .csrf(csrf -> csrf.disable())
+                // La protecció CSRF queda activa (valor per defecte): Thymeleaf afegeix el token a cada th:action
                 .authorizeHttpRequests(requests -> requests
                         // Públic: login, recuperar contrasenya, recursos estàtics i pàgina d'error
                         .requestMatchers("/login", "/remember", "/errors/**",
-                                "/css/**", "/imatges/**", "/webjars/**").permitAll()
+                                "/css/**", "/js/**", "/imatges/**", "/webjars/**").permitAll()
                         // Gestió d'usuaris i mòduls: només administradors
                         .requestMatchers("/gestionusers", "/gestionusers/**", "/guardarUsuario",
                                 "/gestionmodulo", "/guardarModulo").hasAuthority(ADMIN)
                         // Encàrrecs (vista de l'administrador)
                         .requestMatchers("/encargos", "/añadirEncargo", "/gestionarEncargos", "/guardarEncargo",
-                                "/editarEncargo/**", "/eliminarEncargo/**", "/borrarEncargo").hasAuthority(ADMIN)
+                                "/editarEncargo/**", "/eliminarEncargo/**").hasAuthority(ADMIN)
                         // Encàrrecs (vista del proveïdor): prendes, categories i consulta
                         .requestMatchers("/encargosproveedor", "/consultarEncargo",
                                 "/añadirPrenda", "/gestionarPrendas", "/guardarPrenda", "/editar/**", "/eliminar/**",

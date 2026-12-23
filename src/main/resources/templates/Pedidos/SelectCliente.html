@@ -30,12 +30,12 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                     <td th:text="${clientes.edat}"></td>
                     <td th:text="${clientes.email}"></td>
                     <td th:text="${clientes.telefono}"></td>
-                    <td th:text="${clientes.dpostal}"></td>
+                    <td th:text="${#numbers.formatInteger(clientes.dpostal, 5)}"></td>
                     <td><a th:href="@{/pedidos/addpedido(cliente=${clientes.DNI})}">Seleccionar</a></td>
                 </tr>
             </tbody>
         </table>
-        <div >
+        <div class="busqueda">
             <input type="text" name="search" placeholder="Buscar...">
             <button type="submit"><a>Buscar</a></button>
         </div>

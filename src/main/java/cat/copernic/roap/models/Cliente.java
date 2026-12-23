@@ -54,7 +54,7 @@ public class Cliente  implements Serializable {
     private long telefono;
     
     @Column(name = "dpostal")
-    @Min(value = 10000, message = "{Min.cliente.dpostal}")
+    @Min(value = 1000, message = "{Min.cliente.dpostal}")
     @Max(value = 99999, message = "{Max.cliente.dpostal}")
     private int dpostal;
 }

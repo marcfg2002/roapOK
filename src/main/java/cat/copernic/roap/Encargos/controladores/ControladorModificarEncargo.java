@@ -10,11 +10,10 @@ import cat.copernic.roap.models.Prenda;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 /**
@@ -29,17 +28,12 @@ public class ControladorModificarEncargo {
 
     @GetMapping("/gestionarEncargos")
     public String iniciar(Model model) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         List<Encargo> encargos = encargoService.listarEncargo();
         model.addAttribute("encargos", encargos);
         return "Encargos/GestionarEncargos";
     }
 
-    @GetMapping("/eliminarEncargo/{id}")
+    @PostMapping("/eliminarEncargo/{id}")
     public String eliminarEncargo(@PathVariable int id) {
         Encargo encargo = new Encargo();
         encargo.setId(id);
@@ -55,11 +49,6 @@ public class ControladorModificarEncargo {
         List<Prenda> prendasDisponibles = encargoService.listarPrenda();
         model.addAttribute("encargo", encargoExistente);
         model.addAttribute("prendasDisponibles", prendasDisponibles);
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         return "Encargos/AñadirEncargo";
     }
 

@@ -18,11 +18,10 @@ import cat.copernic.roap.models.ProductAdded;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 
 /**
  *
@@ -55,11 +54,6 @@ public class ControladorGestionPedidos {
      */
     @GetMapping("/pedidos/gestionpedidos")
     public String inici(Model model) { //Aquest és el mètode que generarà la resposta (recurs a retornar)
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         model.addAttribute("pedidos", pedidosService.listarPedidos());
         //log.info("Executant el controlador Spring MVC"); //Afegeix al log el missatge passat com a paràmetre.
         return "Pedidos/GestionPedidos"; //Retorn de la pàgina Login.html.
@@ -70,7 +64,8 @@ public class ControladorGestionPedidos {
      * @param pedidos el pedido a eliminar
      * @return redirige a la ruta "/pedidos/gestionpedidos"
      */
-    @GetMapping("/pedidos/eliminarpedidos/{ID}")
+    @PostMapping("/pedidos/eliminarpedidos/{ID}")
+    @org.springframework.transaction.annotation.Transactional
     public String eliminarPedido(Pedidos pedidos, java.security.Principal principal) {
 
         /*Eliminem el gos passat per paràmetre, al qual li correspón l'idgos de @GetMapping mitjançant 
@@ -78,7 +73,7 @@ public class ControladorGestionPedidos {
         
         int idpedidos = pedidos.getID();
         // Las unidades del pedido vuelven al stock (queda registrado en el Inventario)
-        stockPedidosService.eliminarLinea(idpedidos, principal.getName());
+        stockPedidosService.eliminarLinea(idpedidos, cat.copernic.roap.UsuarioConectado.nombreDe(principal));
         Envio envio = EnvioDAO.findByIdpedido(idpedidos);
         if (envio != null) {
             envioService.eliminarEnvio(envio);
@@ -102,12 +97,9 @@ public class ControladorGestionPedidos {
         
         /*Cerquem el gos passat per paràmetre, al qual li correspón l'idgos de @GetMapping mitjançant 
          *el mètode cercarGos de la capa de servei.*/
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         model.addAttribute("prendas", PrendaService.listarPrenda());
+        // Prenda y cantidad actuales, para que el formulario no las cambie sin querer
+        model.addAttribute("linea", productAddedDAO.findBypedidoid(pedidos.getID()));
         model.addAttribute("pedidos", pedidosService.buscarPedidos(pedidos));
         
 

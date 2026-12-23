@@ -38,7 +38,8 @@ body {
 .campologin p{
     font-size: 20px;
 }
-.campologin input[type="text"] {
+.campologin input[type="text"],
+.campologin input[type="password"] {
     width: 100%;
     padding: 10px;
     margin-bottom: 10px;

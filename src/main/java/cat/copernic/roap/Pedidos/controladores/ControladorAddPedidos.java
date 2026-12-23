@@ -13,6 +13,7 @@ import cat.copernic.roap.Pedidos.servicios.EnvioService;
 import cat.copernic.roap.Pedidos.servicios.PedidosService;
 import cat.copernic.roap.Pedidos.servicios.ProductAddService;
 import cat.copernic.roap.Pedidos.servicios.ProductosService;
+import cat.copernic.roap.UsuarioConectado;
 import cat.copernic.roap.models.Envio;
 import cat.copernic.roap.models.Pedidos;
 import cat.copernic.roap.models.Prenda;
@@ -28,8 +29,6 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.Errors;
@@ -84,11 +83,6 @@ public class ControladorAddPedidos {
     public String inici(@RequestParam(value = "cliente", required = false) String clienteSeleccionado, Model model) {
         model.addAttribute("clienteSeleccionado", clienteSeleccionado);
         //log.info("Executant el controlador Spring MVC"); //Afegeix al log el missatge passat com a paràmetre.
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         model.addAttribute("cliente", ClienteService.listarCliente());
         model.addAttribute("productos", prendaService.listarPrenda());
         return "Pedidos/AddPedidos"; //Retorn de la pàgina Login.html.
@@ -142,20 +136,20 @@ public class ControladorAddPedidos {
         }
 
         // El vendedor es el usuario conectado (antes estaba fijado a un DNI de pruebas)
-        String vendedor = stockPedidosService.dniDe(principal.getName());
+        String vendedor = principal.getName();
         pedidos.setVendedor(vendedor);
         pedidos.setEstado("En proceso");
         pedidos.setPrecioTotal(prenda.getPrecio() * cantidad);
         // Se valida después de rellenar vendedor y precio, que no vienen del formulario
         validator.validate(pedidos, error);
-        if (error.hasErrors() || vendedor == null) {
+        if (error.hasErrors()) {
             redirect.addFlashAttribute("error", "Revisa los datos del pedido.");
             return "redirect:/pedidos/addpedido";
         }
         pedidosService.addPedidos(pedidos);
 
         // Descuenta el stock, lo registra en el Inventario y guarda la línea del pedido
-        stockPedidosService.registrarLinea(pedidos.getID(), prendaId, cantidad, principal.getName());
+        stockPedidosService.registrarLinea(pedidos.getID(), prendaId, cantidad, UsuarioConectado.nombreDe(principal));
 
         Envio envio = new Envio();
         envio.setDireccionenvio(direccion);

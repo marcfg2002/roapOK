@@ -26,6 +26,11 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Entity
 @Table(name = "Devolucion")
 public class Devolucion implements Serializable {
+
+    /** Prenda devuelta. Es null en las devoluciones anteriores a la actualización de 2026. */
+    @Column(name = "prendaid")
+    private Integer prendaId;
+
     //Identificació de la classe per poder deserialitzar de manera correcta
     private static final long serialVersionUID = 1L;
 

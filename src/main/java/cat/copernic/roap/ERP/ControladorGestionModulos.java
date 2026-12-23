@@ -10,8 +10,6 @@ import cat.copernic.roap.models.Cliente;
 import cat.copernic.roap.models.Modulos;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.Errors;
@@ -38,9 +36,6 @@ public class ControladorGestionModulos {
      */
     @GetMapping("/gestionmodulo")
     public String inici(Model model){ //Aquest és el mètode que generarà la resposta (recurs a retornar)
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
         
         model.addAttribute("modulos", modulosService.listarModulos());
         //log.info("Executant el controlador Spring MVC"); //Afegeix al log el missatge passat com a paràmetre.
@@ -56,7 +51,7 @@ public class ControladorGestionModulos {
     @PostMapping("/guardarModulo") //action=guardarGos
     public String guardarModulo(Modulos modulo, Errors error) {
         if(error.hasErrors()){ 
-             return "/gestionmodulo"; 
+             return "redirect:/gestionmodulo"; 
         }
 
         modulosService.addModulos(modulo); //Afegim el gos passat per paràmetre a la base de dades

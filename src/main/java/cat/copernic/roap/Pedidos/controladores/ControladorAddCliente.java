@@ -11,8 +11,6 @@ import cat.copernic.roap.models.Cliente;
 import cat.copernic.roap.models.Devolucion;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.Errors;
@@ -37,11 +35,6 @@ public class ControladorAddCliente {
      */
     @GetMapping("/pedidos/addclient")
     public String inici(Cliente cliente, Model model){ 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         //log.info("Executant el controlador Spring MVC"); //Afegeix al log el missatge passat com a paràmetre.
         return "Pedidos/AddCliente"; 
     }

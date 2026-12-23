@@ -11,11 +11,10 @@ import cat.copernic.roap.Encargos.serveis.PrendaService;
 import cat.copernic.roap.models.Categorias;
 import cat.copernic.roap.models.Prenda;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -44,11 +43,6 @@ public class ControladorGestionarCategoria {
      */
     @GetMapping("/gestionarCategoria")
     public String inici(Model model) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         model.addAttribute("categorias", categoriaService.listarCategoria());
         return "Encargos/GestionarCategoria";
     }
@@ -66,7 +60,7 @@ public class ControladorGestionarCategoria {
      * mensajes entre solicitudes
      * @return la redirección a "/gestionarCategoria"
      */
-    @GetMapping("/eliminarcat/{id}")
+    @PostMapping("/eliminarcat/{id}")
     public String eliminarCategoria(@PathVariable("id") int idCategoria, RedirectAttributes redirectAttributes) {
         try {
             Categorias categoria = new Categorias();
@@ -86,19 +80,14 @@ public class ControladorGestionarCategoria {
      *
      * @param idCategoria el ID de la categoría a editar
      * @param model el modelo para pasar datos a la vista
-     * @return la vista "Encargos/añadirCategoria" para mostrar la página de
+     * @return la vista "Encargos/AñadirCategoria" para mostrar la página de
      * edición de categoría
      */
     @GetMapping("/editarcat/{id}")
     public String editarCategoria(@PathVariable("id") int idCategoria, Model model) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         Categorias categoria = new Categorias();
         categoria.setId(idCategoria);
         model.addAttribute("categorias", categoriaService.buscarCategoria(categoria));
-        return "Encargos/añadirCategoria";
+        return "Encargos/AñadirCategoria";
     }
 }

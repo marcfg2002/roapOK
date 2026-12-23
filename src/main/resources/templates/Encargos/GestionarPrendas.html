@@ -16,7 +16,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
             <div class="title-div">
                 <h2>Gestionar Prendas</h2>
             </div>
-            <form method="post" action="">
+            <div>
                 <table class="tablas">
                     <thead>
                         <tr>
@@ -43,14 +43,18 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                             <td th:text="${prenda.color}"></td> 
                             <td><span th:text="${prenda.categoria}"></span></td>
                             <td><a th:href="@{/editar/}+${prenda.id}" th:text="Editar"/></td>
-                            <td><a th:href="@{/eliminar/}+${prenda.id}" th:text="Eliminar"/></td>
+                            <td>
+                            <form th:action="@{/eliminar/{id}(id=${prenda.id})}" method="post" onsubmit="return confirm('¿Eliminar esta prenda?')">
+                                <button type="submit" class="btn btn-link p-0">Eliminar</button>
+                            </form>
+                        </td>
                         </tr>
                     </tbody>
                 </table>
                 <div th:if="${error}" style="color: red;">
                     <p th:text="${error}"></p>
                 </div>
-            </form>
+            </div>
         </div>
     </body>
 </html>

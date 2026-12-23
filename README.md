@@ -31,6 +31,7 @@ The home page only shows the modules that the logged-in user's role can open.
 - Login form with Spring Security. Users are looked up by **DNI** and passwords are checked against a **BCrypt** hash.
 - Role-based authorization: `1` Administrator, `2` Supplier, `3` Orders staff.
 - Anyone who isn't logged in only reaches the login and password-recovery pages. Everything else redirects to the login, and pages outside your role show a 403 page.
+- **CSRF protection** on every form. Deleting is always a confirmed `POST`, never a link.
 - Database credentials come from **environment variables**, not from the code.
 - **Password recovery:** users request a new password with their DNI, and the request shows up for the administrator in *User management*, who assigns a new one. The page shows the same message whether the DNI exists or not, so it doesn't reveal which users are registered.
 
@@ -39,7 +40,7 @@ The home page only shows the modules that the logged-in user's role can open.
 - **Backend:** Java 17, Spring Boot 3.5 (Web, Data JPA, Security, Validation), Lombok
 - **Frontend:** Thymeleaf templates, Bootstrap 4 and Font Awesome (WebJars)
 - **Database:** MySQL 8 with Hibernate
-- **Tests:** JUnit 5 and Mockito
+- **Tests:** JUnit 5, Mockito and MockMvc on an in-memory H2 database
 
 ## 📁 Project structure
 
@@ -62,7 +63,9 @@ src/main/resources/
 
 Requirements: **JDK 17+**, **Maven** and **MySQL 8**.
 
-1. Create a MySQL database called `ERP`. If you already have it from 2023, also run `src/main/resources/db/migracion-2026.sql` (it adds the inventory and password-request tables).
+1. Create the database:
+   - **New install:** `mysql -u root -p < src/main/resources/db/esquema.sql` creates the `ERP` database, its tables and the modules.
+   - **You already have it from 2023:** run `src/main/resources/db/migracion-2026.sql` on it (it adds the inventory and password-request tables).
 2. Set the connection through environment variables (the defaults are in brackets):
 
    | Variable | Default |
@@ -79,9 +82,18 @@ Requirements: **JDK 17+**, **Maven** and **MySQL 8**.
 
 4. Open http://localhost:8080/login.
 
-To create a password hash for a first user, run `EncriptadorContrasenya` and store the result in the `contra` column.
+To create the first administrator, run `EncriptadorContrasenya` to get the hash of a password and insert the user:
 
-> `mvn test` includes an integration test that needs the MySQL database to be running. To build without it, use `mvn package -DskipTests`.
+```sql
+INSERT INTO usuario (dni, nombre, contra, edat, email, telefono, dpostal, rol)
+VALUES ('12345678Z', 'Admin', '<hash>', 30, 'admin@example.com', 600000000, '08221', 1);
+```
+
+File names contain `ñ`, so build with a UTF-8 locale (on Linux, `LC_ALL=C.UTF-8`).
+
+`mvn test` doesn't need MySQL. It opens every page and checks permissions, stock, orders, returns and shipments.
+
+To see the SQL queries in the console, set `LOG_SQL=DEBUG` (and `LOG_SQL_PARAMS=TRACE` for their values).
 
 ## 🔄 2026 update
 
@@ -99,6 +111,18 @@ To create a password hash for a first user, run `EncriptadorContrasenya` and sto
   - Editing a user no longer breaks their password (it was being hashed twice), and the old screen that always loaded a test user now redirects to the user list
   - The "Select" button on the customer list opens a new order for that customer
   - The header shows the right buttons on every page
+
+### Second round of fixes
+
+- **Returns:** editing one always failed, and each edit would have added all its units to stock again. Now only the difference is adjusted, and it shows in the stock history.
+- **Shipments:** editing one failed because the browser sends the time as `HH:mm`.
+- **Garments:** editing a garment created a duplicate instead of changing it.
+- **Orders:** the edit form now starts with the current garment, quantity and status, so saving doesn't change them by accident. The seller is identified by DNI, so two users with the same name no longer get mixed up.
+- **Database:** the 2026 migration created two tables with names that the app couldn't find. There is also a complete schema for new installs.
+- Some category and supplier pages didn't open on Linux or inside the jar (upper/lower case in template names)
+- Postal codes starting with 0 (Barcelona, for example) are accepted
+- The login hides the password and says when it is wrong, and the table search boxes work
+- SQL parameters, which included personal data, are no longer written to the log
 
 ## 🔗 Links
 

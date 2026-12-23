@@ -13,13 +13,13 @@
                 <fieldset>
                     <legend>Estado del envio:</legend><br>
                     <label>
-                        <input type="radio" id="estado" name="radio" value="Completado"th:field="*{estado}"> Completado
+                        <input type="radio" id="estado" name="radio" value="Completado" th:field="*{estado}" required> Completado
                     </label>
                     <label>
-                        <input type="radio" id="envio" name="radio" value="En envio" th:field="*{estado}"> En envio
+                        <input type="radio" id="envio" name="radio" value="En Envio" th:field="*{estado}" required> En envio
                     </label>
                     <label>
-                        <input type="radio" id="cancelado" name="radio" value="Cancelado" th:field="*{estado}"> Cancelado
+                        <input type="radio" id="cancelado" name="radio" value="Cancelado" th:field="*{estado}" required> Cancelado
                     </label>
                 </fieldset><br>
                 <span th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"/>

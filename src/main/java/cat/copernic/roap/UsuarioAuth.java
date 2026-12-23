@@ -5,16 +5,8 @@
 package cat.copernic.roap;
 
 import cat.copernic.roap.DAO.UsuarioDAO;
-import cat.copernic.roap.models.Rol;
 import cat.copernic.roap.models.Usuario;
-import java.util.ArrayList;
-import java.util.Collections;
-import lombok.extern.slf4j.Slf4j;
-import static org.hibernate.query.sqm.tree.SqmNode.log;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -26,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
  * @author Adrix
  */
 @Service("userDetailsService")
-@Slf4j
 public class UsuarioAuth implements UserDetailsService {
 
     @Autowired
@@ -52,7 +43,7 @@ public class UsuarioAuth implements UserDetailsService {
             throw new UsernameNotFoundException(username);
         }
 
-        // Crea y devuelve un objeto User que implementa UserDetails, utilizando los detalles del usuario encontrado
-        return new User(usuari.getNombre(), usuari.getContra(), Collections.singletonList(new SimpleGrantedAuthority(String.valueOf(usuari.getRol()))));// lista de roles del usuario
+        // Crea y devuelve los detalles del usuario encontrado: DNI, contraseña cifrada y rol
+        return new UsuarioConectado(usuari);
     }
 }

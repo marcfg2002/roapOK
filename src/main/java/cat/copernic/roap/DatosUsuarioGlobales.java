@@ -22,7 +22,7 @@ public class DatosUsuarioGlobales {
     @ModelAttribute("username")
     public String username() {
         Authentication auth = usuarioConectado();
-        return auth == null ? null : auth.getName();
+        return auth == null ? null : UsuarioConectado.nombreDe(auth);
     }
 
     @ModelAttribute("rolUsuario")

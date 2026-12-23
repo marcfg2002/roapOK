@@ -36,12 +36,13 @@ public class TestClienteJUnit {
     @BeforeEach
     void setup() {
         Cliente = new Cliente();
-        Cliente.setDNI("123456789");
+        Cliente.setDNI("12345678Z");
         Cliente.setNombre("Ana Martínez");
         Cliente.setEdat(28);
         Cliente.setEmail("ana.martinez@example.com");
         Cliente.setTelefono(555987654);
-        Cliente.setDpostal(8003);
+        Cliente.setDpostal(8003); // 08003: los códigos de Barcelona empiezan por 0
+        ClienteService.addCliente(Cliente);
     }
     
     /**

@@ -13,8 +13,6 @@ import cat.copernic.roap.models.Producto;
 import jakarta.validation.Valid;
 import static org.aspectj.bridge.MessageUtil.error;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,26 +39,21 @@ public class ControladorAñadirCategoria {
      *
      * @param model     Modelo utilizado para pasar datos a la vista.
      * @param categorias Objeto Categorias.
-     * @return La página "Encargos/añadirCategoria".
+     * @return La página "Encargos/AñadirCategoria".
      */
     @GetMapping("/añadirCategoria")
     public String inici(Model model, Categorias categorias) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
-        return "Encargos/añadirCategoria";
+        return "Encargos/AñadirCategoria";
     }
 
     /**
      * Método que crea el formulario para la categoría.
      *
      * @param categorias Objeto Categorias.
-     * @return La página "Encargos/añadirCategoria".
+     * @return La página "Encargos/AñadirCategoria".
      */
     public String crearFormularioCategoria(Categorias categorias) {
-        return "Encargos/añadirCategoria";
+        return "Encargos/AñadirCategoria";
     }
 
     /**
@@ -74,12 +67,7 @@ public class ControladorAñadirCategoria {
     @PostMapping("/guardarCategoria")
     public String guardarCategoria(@Valid Categorias categorias, Errors errors, Model model) {
         if (errors.hasErrors()) {
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-            String username = authentication.getName();
-            model.addAttribute("username", username);
-            model.addAttribute("rolUsuario", rolUsuario);
-            return "Encargos/añadirCategoria";
+            return "Encargos/AñadirCategoria";
         }
 
         categoriaService.anadirCategoria(categorias);

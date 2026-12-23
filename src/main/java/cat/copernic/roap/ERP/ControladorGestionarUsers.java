@@ -13,12 +13,11 @@ import cat.copernic.roap.models.Usuario;
 import java.util.ArrayList;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.PostMapping;
 
 /**
@@ -43,9 +42,6 @@ public class ControladorGestionarUsers {
      */
     @GetMapping("/gestionusers")
     public String ConsultarUsers(Model model){ //Aquest és el mètode que generarà la resposta (recurs a retornar)
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
         model.addAttribute("usuarios", usuariosservice.listarUsuario());
         model.addAttribute("solicitudes", solicitudDAO.findAllByOrderByFechaAsc());
         //log.info("Executant el controlador Spring MVC"); //Afegeix al log el missatge passat com a paràmetre.
@@ -61,9 +57,6 @@ public class ControladorGestionarUsers {
      */
     @GetMapping("/gestionusers/editaruser/{DNI}")
     public String editarUser(Usuario usuario, Model model) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
         
         model.addAttribute("usuarios", usuariosservice.buscarUsuario(usuario));
 
@@ -76,21 +69,20 @@ public class ControladorGestionarUsers {
      * @param usuario el usuario a eliminar
      * @return el nombre de la página de redirección a la gestión de usuarios
      */
-    @GetMapping("/gestionusers/eliminaruser/{DNI}")
-    public String eliminarUser(Usuario usuario) {
+    @PostMapping("/gestionusers/eliminaruser/{DNI}")
+    public String eliminarUser(Usuario usuario, java.security.Principal principal, RedirectAttributes redirect) {
+        if (usuario.getDNI().equalsIgnoreCase(principal.getName())) {
+            redirect.addFlashAttribute("error", "No puedes eliminar el usuario con el que has iniciado sesión.");
+            return "redirect:/gestionusers";
+        }
 
         usuariosservice.eliminarUsuario(usuario);
 
         return "redirect:/gestionusers";
     }
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public String handleDataIntegrityViolationException(DataIntegrityViolationException ex, Model model) {
-        model.addAttribute("error", "No se puede eliminar el usuario, ya que tiene un pedido a su nombre.");
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("usuarios", usuariosservice.listarUsuario());
-        model.addAttribute("solicitudes", solicitudDAO.findAllByOrderByFechaAsc());
-        return "GestionUsers"; 
+    public String handleDataIntegrityViolationException(DataIntegrityViolationException ex, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("error", "No se puede eliminar el usuario, ya que tiene un pedido a su nombre.");
+        return "redirect:/gestionusers";
     }
 }

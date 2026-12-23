@@ -29,6 +29,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
         <div class="vertical-div title-form-container">
             <h2>Añadir Prenda</h2>            
             <form th:action="@{/guardarPrenda}" method="post" th:object="${prenda}" class="form">
+                <input type="hidden" th:field="*{id}"/>
                 <div class="form-container">
                     <div class="form-column">
                         <p>

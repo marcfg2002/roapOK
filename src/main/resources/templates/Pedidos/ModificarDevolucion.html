@@ -8,29 +8,34 @@
         <div th:include="Plantillas/plantillaHeader.html:: cuerp"></div>
         <div class="vertical-div">
             <h2>Modificar Devolución</h2>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
             <form th:action="@{/modificardevolucion}"  method="post" th:object="${devolucion}" class="form">
                 <p>
                 <label for="prenda">Producto:</label>
                 <select id="selector" name="selector">
-                    <option th:each="prenda : ${prenda}" th:value="${prenda.id}" th:text="${prenda.nombre}"></option>
+                    <option th:each="prenda : ${prenda}" th:value="${prenda.id}" th:text="${prenda.nombre}"
+                            th:selected="${devolucion.prendaId == prenda.id}"></option>
                 </select>
                 </p>
                 <p>
                 <label for="cantidad">Cantidad</label>
-                <input type="number" id="cantidad" name="cantidad"  th:field="*{cantidad}" required><br>
+                <input type="number" id="cantidad" name="cantidad" min="1" th:field="*{cantidad}" required><br>
                 <span th:if="${#fields.hasErrors('cantidad')}" th:errors="*{cantidad}" class="red-text"/>
                 </p>
                 <p>
                 <fieldset>
                     <legend>Estado:</legend>
                     <label>
-                        <input type="radio" id="completado" name="radio" value="Completado" th:field="*{estado}"> Completado
+                        <input type="radio" id="devolucion" name="radio" value="En Devolución" th:field="*{estado}" required> En devolución
                     </label>
                     <label>
-                        <input type="radio" id="envio" name="radio" value="En Envio" th:field="*{estado}"> En Envio
+                        <input type="radio" id="completado" name="radio" value="Completado" th:field="*{estado}" required> Completado
                     </label>
                     <label>
-                        <input type="radio" id="cancelado" name="radio" value="Cancelado" th:field="*{estado}"> Cancelado
+                        <input type="radio" id="envio" name="radio" value="En Envio" th:field="*{estado}" required> En Envio
+                    </label>
+                    <label>
+                        <input type="radio" id="cancelado" name="radio" value="Cancelado" th:field="*{estado}" required> Cancelado
                     </label>
                 </fieldset>
                 <span th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}" class="red-text"/>
@@ -38,10 +43,10 @@
                 <p>
                 <label for="cliente">Cliente:</label>
                 <select name="cliente">
-                    <option th:each="cliente : ${cliente}" th:value="${cliente.DNI}" th:text="${cliente.nombre}"></option>
+                    <option th:each="cliente : ${cliente}" th:value="${cliente.DNI}" th:text="${cliente.nombre}"
+                            th:selected="${devolucion.cliente == cliente.DNI}"></option>
                 </select>
                 </p>
-                <input type="hidden" id="quantity" th:field="${quantity}"/>
                 <input type="hidden" th:field="*{fecha}"/>
                 <input type="hidden" th:field="*{ID}"/>
 

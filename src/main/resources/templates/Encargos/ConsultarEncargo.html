@@ -34,7 +34,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         <td th:text="${encargo.tipo}"></td>
                         <td th:text="${encargo.estado}"></td>
                         <td th:text="${encargo.talla}"></td>
-                        <td th:text="${encargo.prenda.nombre}"></td>
+                        <td th:text="${encargo.prenda?.nombre}"></td>
                     </tr>
                 </tbody>
             </table>

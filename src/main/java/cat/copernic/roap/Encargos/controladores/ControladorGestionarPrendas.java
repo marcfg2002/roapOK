@@ -11,12 +11,12 @@ import cat.copernic.roap.models.Prenda;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.PostMapping;
 
 /**
  *
@@ -46,11 +46,6 @@ public class ControladorGestionarPrendas {
      */
     @GetMapping("/gestionarPrendas")
     public String inici(Model model) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         model.addAttribute("prenda", prendaService.listarPrenda());
         model.addAttribute("categoria", prendaService.listarCategorias());
         return "Encargos/GestionarPrendas";
@@ -65,7 +60,7 @@ public class ControladorGestionarPrendas {
      * @param prenda la prenda a eliminar
      * @return la redirección a "/gestionarPrendas"
      */
-    @GetMapping("/eliminar/{id}")
+    @PostMapping("/eliminar/{id}")
     public String eliminar(Prenda prenda) {
 
         /*Eliminem la prenda passat per paràmetre, al qual li correspón l'id de @GetMapping mitjançant 
@@ -88,11 +83,6 @@ public class ControladorGestionarPrendas {
      */
     @GetMapping("/editar/{id}")
     public String editar(Prenda prenda, Model model) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         model.addAttribute("prenda", prendaService.buscarPrenda(prenda));
         List<Categorias> categorias = prendaService.listarCategorias();
         model.addAttribute("categorias", categorias);
@@ -111,16 +101,9 @@ public class ControladorGestionarPrendas {
      * los datos necesarios
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public String handleDataIntegrityViolationException(DataIntegrityViolationException ex, Model model) {
-        model.addAttribute("error", "No se puede eliminar la prenda porque está referenciada en un encargo.");
-        model.addAttribute("prenda", prendaService.listarPrenda());
-        model.addAttribute("categoria", prendaService.listarCategorias());
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
-        return "Encargos/GestionarPrendas";
+    public String handleDataIntegrityViolationException(DataIntegrityViolationException ex, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("error", "No se puede eliminar la prenda porque está en un encargo o en un pedido.");
+        return "redirect:/gestionarPrendas";
     }
 
 }

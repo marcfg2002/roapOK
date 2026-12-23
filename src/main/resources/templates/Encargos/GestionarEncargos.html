@@ -37,9 +37,13 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         <td th:text="${encargo.tipo}"></td>
                         <td th:text="${encargo.estado}"></td>
                         <td th:text="${encargo.talla}"></td>
-                        <td th:text="${encargo.prenda.nombre}"></td>
+                        <td th:text="${encargo.prenda?.nombre}"></td>
                         <td><a th:href="@{/editarEncargo/}+${encargo.id}">Editar</a></td>
-                        <td><a th:href="@{/eliminarEncargo/}+${encargo.id}">Eliminar</a></td>
+                        <td>
+                            <form th:action="@{/eliminarEncargo/{id}(id=${encargo.id})}" method="post" onsubmit="return confirm('¿Eliminar este encargo?')">
+                                <button type="submit" class="btn btn-link p-0">Eliminar</button>
+                            </form>
+                        </td>
                     </tr>
                 </tbody>
             </table>

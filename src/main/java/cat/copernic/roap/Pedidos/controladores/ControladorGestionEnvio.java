@@ -11,8 +11,6 @@ import cat.copernic.roap.models.Pedidos;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -40,11 +38,6 @@ public class ControladorGestionEnvio {
      */
     @GetMapping("/pedidos/gestionenvio")
     public String ConsultarEnvios(Model model){ //Aquest és el mètode que generarà la resposta (recurs a retornar)
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         model.addAttribute("envios", envioService.listarEnvio());
         //log.info("Executant el controlador Spring MVC"); //Afegeix al log el missatge passat com a paràmetre.
         return "Pedidos/GestionEnvio"; //Retorn de la pàgina Login.html.
@@ -56,14 +49,14 @@ public class ControladorGestionEnvio {
      * @param envio el envío a eliminar
      * @return una redirección a la página inicial de gestión de envíos
      */
-    @GetMapping("/pedidos/eliminarenvio/{ID}")
+    @PostMapping("/pedidos/eliminarenvio/{ID}")
     public String eliminarEnvio(Envio envio) {
 
         /*Eliminem el gos passat per paràmetre, al qual li correspón l'idgos de @GetMapping mitjançant 
          *el mètode eliminarGos de la capa de servei.*/
         envioService.eliminarEnvio(envio);
 
-        return "redirect:/gestionenvio"; //Retornem a la pàgina inicial dels gossos mitjançant redirect
+        return "redirect:/pedidos/gestionenvio"; //Retornem a la pàgina inicial dels gossos mitjançant redirect
     }
     /**
      * Método que guarda los cambios realizados en un envío de pedido.

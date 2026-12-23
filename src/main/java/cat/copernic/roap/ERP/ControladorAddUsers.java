@@ -11,8 +11,6 @@ import cat.copernic.roap.models.Usuario;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -46,9 +44,6 @@ public class ControladorAddUsers {
      */
     @GetMapping("/gestionusers/adduser")
     public String inici(Usuario usuario, Model model){ 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
         return "AddUser"; 
     }
     

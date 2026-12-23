@@ -13,6 +13,7 @@ import cat.copernic.roap.Encargos.serveis.PrendaService;
 import cat.copernic.roap.Pedidos.servicios.PedidosService;
 import cat.copernic.roap.Pedidos.servicios.ProductAddService;
 import cat.copernic.roap.Pedidos.servicios.ProductosService;
+import cat.copernic.roap.UsuarioConectado;
 import cat.copernic.roap.models.Pedidos;
 import cat.copernic.roap.models.Prenda;
 import cat.copernic.roap.models.ProductAdded;
@@ -67,7 +68,7 @@ public class ControladorModificarPedidos {
         }
         try {
             // Devuelve al stock lo que tenía el pedido y descuenta lo nuevo (solo la diferencia real)
-            stockPedidosService.modificarLinea(pedidos.getID(), productoId, cantidad, principal.getName());
+            stockPedidosService.modificarLinea(pedidos.getID(), productoId, cantidad, UsuarioConectado.nombreDe(principal));
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("error", e.getMessage());
             return "redirect:/pedidos/editarpedidos/" + pedidos.getID();

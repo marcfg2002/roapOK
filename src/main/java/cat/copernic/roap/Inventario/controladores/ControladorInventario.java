@@ -2,6 +2,7 @@ package cat.copernic.roap.Inventario.controladores;
 
 import cat.copernic.roap.Encargos.serveis.PrendaService;
 import cat.copernic.roap.Inventario.servicios.InventarioService;
+import cat.copernic.roap.UsuarioConectado;
 import cat.copernic.roap.models.Categorias;
 import java.security.Principal;
 import java.util.Map;
@@ -63,7 +64,7 @@ public class ControladorInventario {
         }
         int cambio = "salida".equals(tipo) ? -cantidad : cantidad;
         try {
-            var prenda = inventarioService.ajustarStock(prendaId, cambio, motivo, principal.getName());
+            var prenda = inventarioService.ajustarStock(prendaId, cambio, motivo, UsuarioConectado.nombreDe(principal));
             redirect.addFlashAttribute("mensaje", "Stock de \"" + prenda.getNombre() + "\" actualizado: "
                     + prenda.getUnidades() + " unidades.");
         } catch (IllegalArgumentException e) {

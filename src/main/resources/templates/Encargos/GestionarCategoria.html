@@ -31,7 +31,11 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                     <tr th:each="categoria : ${categorias}">
                         <td th:text="${categoria.nombre}"></td>
                         <td><a th:href="@{/editarcat/{id}(id=${categoria.id})}" th:text="Editar"/></td>
-                        <td><a th:href="@{/eliminarcat/{id}(id=${categoria.id})}" th:text="Eliminar"/></td>
+                        <td>
+                            <form th:action="@{/eliminarcat/{id}(id=${categoria.id})}" method="post" onsubmit="return confirm('¿Eliminar esta categoría?')">
+                                <button type="submit" class="btn btn-link p-0">Eliminar</button>
+                            </form>
+                        </td>
                     </tr>
                 </tbody>
             </table>

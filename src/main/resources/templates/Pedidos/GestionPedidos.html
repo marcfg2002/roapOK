@@ -28,7 +28,11 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                     <td th:text="${pedidos.estado}"></td> 
                     <td th:text="${pedidos.precioTotal}"></td> 
                     <td><a th:href="@{/pedidos/editarpedidos/}+${pedidos.ID}">Editar</a></td>
-                    <td><a th:href="@{/pedidos/eliminarpedidos/}+${pedidos.ID}">Dar de baja</a></td>
+                    <td>
+                            <form th:action="@{/pedidos/eliminarpedidos/{id}(id=${pedidos.ID})}" method="post" onsubmit="return confirm('¿Dar de baja este pedido? Sus unidades vuelven al stock.')">
+                                <button type="submit" class="btn btn-link p-0">Dar de baja</button>
+                            </form>
+                        </td>
                 </tr>
             </tbody>
         </table>

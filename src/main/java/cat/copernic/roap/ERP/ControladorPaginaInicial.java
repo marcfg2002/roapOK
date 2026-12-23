@@ -37,10 +37,6 @@ public class ControladorPaginaInicial {
             return "redirect:/login";
         }
         
-        String rolUsuario = authentication.getAuthorities().iterator().next().getAuthority();
-        String username = authentication.getName();
-        model.addAttribute("username", username);
-        model.addAttribute("rolUsuario", rolUsuario);
         model.addAttribute("modulos", modulosService.listarModulos());
 
         //log.info("Executant el controlador Spring MVC"); //Afegeix al log el missatge passat com a paràmetre.

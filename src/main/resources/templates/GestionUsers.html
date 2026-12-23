@@ -22,7 +22,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
             <p>[[${username}]]</p>
         </div>
 
-        <form method="post" action="">
+        <div>
             <div th:if="${!#lists.isEmpty(solicitudes)}" class="alert alert-warning">
                 <strong>Peticiones de nueva contraseña</strong>
                 <ul class="mb-0">
@@ -49,10 +49,14 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         <td th:text="${usuarios.Nombre}"></td>
                         <td th:text="${usuarios.rol}"></td> 
                         <td><a th:href="@{/gestionusers/editaruser/}+${usuarios.DNI}">Modificar Usuario</a></td>
-                        <td><a th:href="@{/gestionusers/eliminaruser/}+${usuarios.DNI}">Eliminar Usuario</a></td>
+                        <td>
+                            <form th:action="@{/gestionusers/eliminaruser/{dni}(dni=${usuarios.DNI})}" method="post" onsubmit="return confirm('¿Eliminar este usuario?')">
+                                <button type="submit" class="btn btn-link p-0">Eliminar Usuario</button>
+                            </form>
+                        </td>
                     </tr>
                 </tbody>
             </table>
-        </form>
+        </div>
     </body>
 </html>

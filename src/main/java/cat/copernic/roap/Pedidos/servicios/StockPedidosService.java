@@ -1,10 +1,10 @@
 package cat.copernic.roap.Pedidos.servicios;
 
 import cat.copernic.roap.DAO.ProductAddedDAO;
-import cat.copernic.roap.DAO.UsuarioDAO;
+import cat.copernic.roap.DAO.DevolucionDAO;
 import cat.copernic.roap.Inventario.servicios.InventarioService;
 import cat.copernic.roap.models.ProductAdded;
-import cat.copernic.roap.models.Usuario;
+import cat.copernic.roap.models.Devolucion;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,13 +23,7 @@ public class StockPedidosService {
     private InventarioService inventarioService;
 
     @Autowired
-    private UsuarioDAO usuarioDAO;
-
-    /** DNI del usuario conectado (el login guarda su nombre como identificador). */
-    public String dniDe(String nombreUsuario) {
-        Usuario u = usuarioDAO.findFirstByNombre(nombreUsuario);
-        return u != null ? u.getDNI() : null;
-    }
+    private DevolucionDAO devolucionDAO;
 
     /** Descuenta el stock y guarda la línea del pedido. */
     @Transactional
@@ -72,5 +66,39 @@ public class StockPedidosService {
         }
         inventarioService.ajustarStock(linea.getPrendaid(), linea.getCantidad(), "Pedido #" + pedidoId + " eliminado", usuario);
         productAddedDAO.delete(linea);
+    }
+
+    /**
+     * Guarda una devolución nueva y suma sus unidades al stock.
+     */
+    @Transactional
+    public void registrarDevolucion(Devolucion devolucion, String usuario) {
+        inventarioService.ajustarStock(devolucion.getPrendaId(), devolucion.getCantidad(), "Devolución", usuario);
+        devolucionDAO.save(devolucion);
+    }
+
+    /**
+     * Guarda los cambios de una devolución y ajusta el stock solo en la diferencia. Antes se volvían a
+     * sumar todas las unidades cada vez que se editaba, aunque solo cambiara el estado.
+     */
+    @Transactional
+    public void modificarDevolucion(Devolucion devolucion, String usuario) {
+        Devolucion anterior = devolucionDAO.findById(devolucion.getID())
+                .orElseThrow(() -> new IllegalArgumentException("La devolución no existe."));
+        String motivo = "Devolución #" + devolucion.getID() + " modificada";
+        // Las devoluciones antiguas no guardaban la prenda: se supone que es la elegida ahora
+        int prendaAnterior = anterior.getPrendaId() != null ? anterior.getPrendaId() : devolucion.getPrendaId();
+        if (prendaAnterior == devolucion.getPrendaId()) {
+            int diferencia = devolucion.getCantidad() - anterior.getCantidad();
+            if (diferencia != 0) {
+                inventarioService.ajustarStock(prendaAnterior, diferencia, motivo, usuario);
+            }
+        } else {
+            if (anterior.getCantidad() != 0) {
+                inventarioService.ajustarStock(prendaAnterior, -anterior.getCantidad(), motivo, usuario);
+            }
+            inventarioService.ajustarStock(devolucion.getPrendaId(), devolucion.getCantidad(), motivo, usuario);
+        }
+        devolucionDAO.save(devolucion);
     }
 }
